@@ -1,0 +1,31 @@
+
+|_. Component |_. Submission Date Core Version |_. Submission Date Extended Version |_. Status |_. Comments |
+|\5=. *sensoryInterpretation* |
+|usbCameraSource                         |=. 09/05/2016 |=. 31/03/2017 |=. Integrated ||
+|cameraSelection                     |=. 09/05/2016 |=. 31/03/2017 |=. Integrated | Previously named usbCameraSelection |
+|kinectSource                                 |=. 09/05/2016 |=. 31/03/2017 |=. Integrated | Crashing on HIS system due to driver/usb controller problems |
+|sensoryAnalysis                             |=. 09/05/2016 |=. 31/03/2017 |=. Integrated ||
+|\5=. *childBehaviourClassification*                                                                                                                         |
+|mapFromPerceptsToBehaviour     |=.                     |=. 30/07/2017 |=. - | Substituted by functionality in sensoryAnalysis component. |
+|assessChildEngagement               |=. 18/11/2016 |=. 30/07/2017 |=. Integrated||
+|assessChildPerformance               |=. 18/11/2016 |=. 30/07/2017 |=. Integrated ||
+|\5=.  *cognitiveControl Subsystem*                                                                                                                        |
+|selfMonitoringSubsystem              |=. 18/11/2016 |=. 31/01/2018 |=. Integrated||
+|attentionReactionSubsystem        |                        |=. 31/03/2016 |=. Integrated| Replaces former ARS (slippage) component. |
+|scriptManager                               |=. 18/11/2016 |=. 31/01/2018 |=. Integrated ||
+|deliberativeSubsystem                  |=. 18/11/2016 |=. 31/01/2018 |=. Integrated||
+|userModel                                     |=. 18/11/2016 |=. 31/01/2018 |=. Integrated ||
+|systemGUI                                     |=. 18/11/2016 |=. 31/01/2018 |=. Integrated ||
+|actuationSubsystem                      |=. 18/11/2016 |=. 31/01/2018 |=. Integrated ||
+|naoInterface                                   |                        |=. 18/11/2016|=. Integrated ||
+|proboInterface                               |                        |=. N/A|||
+|sandtrayServer                        |                        |=. 18/11/2016|=. Integrated ||
+|sandtrayEvent                        |                        |=. 18/11/2016|=. Integrated ||
+
+h2. Status explanations
+
+* *Submitted*: Component committed to the DREAM svn under DREAM/submitted for testing by the integration team. 
+* *Release*: Component compiles successfully as part of the DREAM system and is committed to DREAM/release. 
+* *Integrated*: Component passes the complete integration procedure. 
+
+----

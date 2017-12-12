@@ -1,0 +1,386 @@
+This section explains how you can write your own graphic user interface (GUI).  We will use the specific example of a GUI for the *protoComponent* component.   This will be implemented as a separate stand-along component *protoComponentGUI*.
+
+In this case, the GUI allows the user to set the threshold with a slider widget and then sends the threshold to   *protoComponent*.  It receives some statistics from *protoComponent*, specifically the number of foreground pixels and the current time, and writes them to a text display. It also receives the binary image from   *protoComponent* and displays it along with the original colour image that it receives from the source that also feeds  *protoComponent*.
+
+The functionality associated with configuration and coordination, i.e. with the *protoComponentGUIConfiguration.cpp* and  *protoComponentGUI.h* files, is essentially the same as for the *protoComponent* example so we will skip over that part.   For reference, you can see the complete source code in [[The protoComponentGUI  Example | protoComponentGUI source code]].
+
+Here we address the functionality associated with computation and communication, i.e. with the  * protoComponentGUIComputation.cpp * and  *protoComponent.h* files (also included in [[The protoComponentGUI  Example | protoComponentGUI source code]]).   As with *protoComponent*, the functionality revolves around the  *Thread*  and  *RateThread* classes but the difference here is that the *ProtoComponentGUIThread::run()* now contains code to implement the GUI using the  _FLTK _ and   _guiUtilities _ libraries.  That is the essential difference.
+
+First, we look at the definition of the *ProtoComponentGUIThread*.  The only thing worthy of note here is the use of the inclusion of the *guiUtilities.h* file to allow us use the  _guiUtilities _ library.   This library, which is included in the DREAM release software repository, provide a number of general-purpose classes and methods to lighten the burden of writing a GUI.  In particular, here we see the definition of the two images  *DVimage  *rgbDVImage;* and *DVimage *binaryDVImage;*.  The *DVimage* is one of the utility classes in the  _guiUtilities _ library.  Other classes, which we will see later, include the *DVdisplay* class with is a specially-design GUI widget that allows the display of *DVimage* image objects.
+
+<pre>
+ /** @file protoComponentGUI.h  Interface file for the example DREAM component */
+ 
+ #include <iostream>
+ #include <string>
+ 
+ #include <yarp/sig/all.h>
+ #include <yarp/os/all.h>
+ #include <yarp/os/RFModule.h>
+ #include <yarp/os/Network.h>
+ #include <yarp/os/Thread.h>
+  
+ #include "guiUtilities.h"
+ 
+ using namespace std;
+ using namespace yarp::os; 
+ using namespace yarp::sig;
+   
+ #define STRINGLENGTH 132 // used to define a string when post-processing the bottle messages
+ 
+ class ProtoComponentGUIThread : public Thread {
+ 
+ private:
+ 
+   /* class variables */
+ 
+    bool              debug;
+    int               x, y;
+    PixelRgb          rgbPixel;
+    int               *thresholdValue;   
+    nt               numberOfForegroundPixels;
+    int               rgb_width;
+    int               rgb_height;
+    int               rgb_depth;
+    int               binary_width;
+    int               binary_height;
+    int               binary_depth;
+    unsigned char     pixel_value;
+    float             float_pixel_value;
+    double            thresholdValueDouble;
+    string            logoFilenameValue;
+    int               temp;
+  
+    ImageOf<PixelRgb> *rgbYARPImage;
+    ImageOf<PixelRgb> *binaryYARPImage;
+    DVimage           *rgbDVImage;
+    DVimage           *binaryDVImage;
+    Bottle            *statisticsMessage; 
+ 
+    /* thread parameters: they are pointers so that they refer to the original variables in protoComponentGUI */
+ 
+    BufferedPort<ImageOf<PixelRgb> > *colourImagePortIn;
+    BufferedPort<ImageOf<PixelRgb> > *binaryImagePortIn;
+    BufferedPort<Bottle>             *statisticsPortIn; 
+    BufferedPort<VectorOf<int> >     *thresholdPortOut; 
+ 
+ public:
+ 
+    /* class methods */
+ 
+    ProtoComponentGUIThread(BufferedPort<ImageOf<PixelRgb> > *colourImageIn, 
+                            BufferedPort<ImageOf<PixelRgb> > *binaryImageIn,
+                            BufferedPort<Bottle>             *statisticsIn, 
+                            BufferedPort<VectorOf<int> >     *thresholdOut, 
+                            int *threshold, 
+                            string logoFilename);
+    bool threadInit();     
+    void threadRelease();
+    void run(); 
+ };
+</pre>
+
+Note that the thread parameter list contains a filename.  This is the name of the file that contain the DREAM logo.  We pass it as a parameter from the *RFModule::configure()* so that we can user the resource finder to locate the file and its path.
+
+Next, we look at the definition of the GUI itself in the *run()* method. For convenience, we will only show code snippets; refer to  [[The protoComponentGUI  Example | protoComponentGUI source code]] for the complete source code listing.
+
+The first thing to notice is the instatiation of a number of objects from    _FLTK _  classes *Fl_Group*, *Fl_Box*,  and *Fl_PNG_Image*. These define a group of widgets, a variety of individual widget, and an image with the DREAM logo.
+
+<pre>
+ /* protoComponentGUIComputation.cpp  Implementation file for the example DREAM component */
+ 
+ void ProtoComponentGUIThread::run(){
+ 
+    Fl_Group *start_protoComponent_GUI;
+    Fl_Box *box1, *box2, *heading;
+    Fl_PNG_Image *logo=new Fl_PNG_Image(logoFilenameValue.c_str());
+</pre>
+
+The next thing is the long list of variables that determine the presentation of the GUI.   These are then initialized in as subsequent section.  This may look tedious but it means that it is very easy to re-design the layout of the GUI.  
+
+<pre>
+    int i, j;
+    char modifiedString[STRINGLENGTH]; 
+ 
+    /* variable that determine the presentation of the GUI */ 
+ 
+    int control_panel_x, control_panel_y;
+    int control_panel_width, control_panel_height;
+    int heading_x, heading_y, heading_width, heading_height;
+    int display_width, display_height;
+    int display_x1, display_x2, display_y;
+    int display_spacing;
+    int display_offset_x, display_offset_y;
+    int control_offset_x, control_offset_y;
+    int button_size_x, button_size_y, button_spacing_y;
+    int input_size_x, input_size_y;
+    int title_height;
+    int threshold_x, threshold_y;
+    int threshold_size_x, threshold_size_y;
+    int section_spacing_y;
+    int window_width, window_height, border_width, border_height;
+    int text_output_width,text_output_height;
+    int text_output_x,   text_output_y;
+ 	
+    /* intialize the presentation settings */
+ 
+    window_width  = GetSystemMetrics(SM_CXFULLSCREEN);      // this is the area available for the window on the screen
+    window_height = GetSystemMetrics(SM_CYFULLSCREEN);
+ 
+    border_width  = GetSystemMetrics(SM_CXSIZEFRAME);  
+    border_height = GetSystemMetrics(SM_CYSIZEFRAME);
+ 
+    display_width  = DISPLAY_WIDTH;   
+    display_height = DISPLAY_HEIGHT;
+    display_spacing = 25;
+ 
+    heading_x = (window_width - display_width*2 - display_spacing)/2; 
+    heading_y = MENUBAR_HEIGHT;
+    heading_width = display_width*2 + display_spacing;       // centre over displays
+    heading_height = HEADING_HEIGHT*2;                       // logo and caption
+ 
+    display_offset_x = heading_x ;
+    display_offset_y = heading_y + heading_height;
+    display_x1 = display_offset_x;
+    display_x2 = display_x1 + display_spacing + display_width  ;
+    display_y  = display_offset_y;
+   
+    title_height = 12;
+ 
+    button_size_x = 130;
+    button_size_y = 20;
+    button_spacing_y = 5;
+ 
+    input_size_x = button_size_x;
+    input_size_y = button_size_y;
+  
+    control_offset_x = 20;
+    control_offset_y = 0;
+ 
+    control_panel_width  = display_width * 1;
+    control_panel_height = display_height / 2; // alternative to match the panel height to the number of widgets: 
+                                               // control_panel_height = title_height + 1*(5 + button_size_y) + title_height; 
+    control_panel_x = display_x2;
+    control_panel_y = display_y + display_height + display_spacing;
+ 
+    section_spacing_y = 8;
+ 
+    threshold_size_x = control_panel_width - 2 * control_offset_x;
+    threshold_size_y = input_size_y;
+    threshold_x = control_panel_x + control_offset_x;
+    threshold_y = control_panel_y + control_offset_x + 0 * (button_size_y + button_spacing_y); // 0 because threshold is the first widget in the control panel
+                                                                                               // increase by 1 for every extra widget added
+    text_output_width  = display_width;
+    text_output_height = display_height / 2;
+    text_output_x = display_offset_x;
+    text_output_y = display_offset_y + display_height + display_spacing;
+</pre>
+
+With that done, we can then define a group with all the GUI widgets and add the widgets to this group, one by one.
+
+<pre>
+    /* define a group with all the GUI widgets */
+ 
+    start_protoComponent_GUI = new Fl_Group(0,MENUBAR_HEIGHT,window_width,window_height-MENUBAR_HEIGHT,"");
+ 
+    start_protoComponent_GUI->begin();  
+ 
+       /*  ... note: we don't declare heading because it is declared in the guiUtilities library   */ 
+ 
+       heading = new Fl_Box(heading_x, heading_y,
+                            heading_width,heading_height,"The protoComponentGUI Example" );
+ 
+       heading->align(FL_ALIGN_INSIDE | FL_ALIGN_CENTER |  FL_ALIGN_IMAGE_OVER_TEXT);
+       heading->labelsize(20);
+       heading->labelcolor(FL_BLACK);  
+       heading->labelfont(FL_HELVETICA_BOLD);
+       heading->box(FL_NO_BOX);
+       heading->image(logo);
+   
+       /* boxes to frame images ... note: we don't declare box1 or box2 because they are declared in the guiUtilities library   */ 
+  
+       box1 = new Fl_Box(display_x1-BORDER,display_y-BORDER,
+                         display_width+2*BORDER,display_height+2*BORDER,"" );
+       box1->box(FL_DOWN_BOX);
+       box1->align(FL_ALIGN_BOTTOM | FL_ALIGN_CENTER);
+       box1->labelsize(12);
+  
+       box2 = new Fl_Box(display_x2-BORDER,display_y-BORDER,
+                         display_width+2*BORDER,display_height+2*BORDER,"" );
+       box2->box(FL_DOWN_BOX);
+       box2->align(FL_ALIGN_BOTTOM | FL_ALIGN_CENTER);
+       box2->labelsize(12);
+  
+       /* image display ... note: we don't declare display1 or display2 because they declared in the guiUtilities library   */ 
+       
+       display1 = new DVdisplay(display_x1, display_y, 
+ 	                            display_width,display_height);
+ 
+       display2 = new DVdisplay(display_x2, display_y, 
+    	                         display_width,display_height);
+ 
+       /* box to frame controls */
+ 
+       Fl_Box *control_panel;
+       control_panel = new Fl_Box(control_panel_x, control_panel_y, control_panel_width, control_panel_height,"" );
+       control_panel->align(FL_ALIGN_TOP | FL_ALIGN_CENTER | FL_ALIGN_INSIDE);
+       control_panel->labelsize(12);
+       control_panel->labelfont(FL_HELVETICA_BOLD);
+       control_panel->box(FL_PLASTIC_DOWN_BOX); 
+ 
+       /* threshold slider */
+ 
+       Fl_Value_Slider *threshold;
+       threshold = new Fl_Value_Slider(threshold_x, threshold_y, threshold_size_x, threshold_size_y,"Binary Threshold Value");
+       threshold->type(FL_HOR_NICE_SLIDER);
+       threshold->textsize(11);
+       threshold->callback(valuator_cb, &thresholdValueDouble); // NB valuator_cb() is a general-purpose callback defined in guiUtilities.h
+       threshold->labelsize(12);                                // other general-purpose callbacks are defined there too, e.g. radio buttons
+       threshold->labelfont(FL_HELVETICA_BOLD);                 // some widgets may require you to write your own callback
+       threshold->when(FL_WHEN_ENTER_KEY | FL_WHEN_CHANGED | FL_WHEN_RELEASE); 
+       threshold->align(FL_ALIGN_TOP);
+       threshold->minimum(0);
+       threshold->maximum(255);
+       threshold->step(1);
+       threshold->value((double)*thresholdValue);  // initialize the threshold to the value passed as a parameter
+       threshold->box(FL_PLASTIC_DOWN_BOX);
+  
+       /* Text output ... note: we don't declare text_output because it is declared in the guiUtilities library   */ 
+  
+       text_output = new Fl_Multiline_Output(text_output_x, text_output_y, text_output_width, text_output_height,"" );
+       text_output->align(FL_ALIGN_TOP | FL_ALIGN_CENTER );
+       text_output->labelsize(12);
+       text_output->textsize(12);
+       //text_output->color(FL_GREEN);
+       text_output->value("");
+       //text_output->box(FL_THIN_DOWN_FRAME);  // matches the image display frames
+       text_output->box(FL_PLASTIC_DOWN_BOX);   // rounded edges for something more visually appealing
+  
+    start_protoComponent_GUI->end();  // end of the group 
+</pre>
+
+Now we are in a position to actually create the GUI. We do this by instantiating a window class *Fl_Double_Window*, position it, enable double buffering to make images in video sequences transition smoothly, display the window, add the group of GUI widgets, and then redraw the window.   We call the  _FLTK_ function *Fl::check();* to display the window.
+
+<pre>
+    // create main window
+   
+    DVwindow = new Fl_Double_Window(window_width-border_width,window_height-border_height,"The DREAM Project");
+    DVwindow->position(0,0); 
+ 	
+    Fl::visual(FL_DOUBLE|FL_INDEX); // enable double buffering of the window 
+ 
+    DVwindow->end(); 
+    DVwindow->show();
+ 
+    // add the GUI
+ 
+    DVwindow->add(start_protoComponent_GUI);
+    DVwindow->redraw();
+    Fl::check();
+</pre>
+
+We can now interact with the widgets.  First we display some text in the *text_output* widget using the *message()* function.  This function is one of the utilities that is provided by the  _guiUtilities_ library.  
+
+Having done that, we are done with the GUI definition.   We now revert to the normal YARP thread loop.   Notice however, that we include two  _FLTK_ method calls inside this loop, one to redraw the window and one the tell  _FLTK_ that the window has been re-drawn and needs to be redisplayed.   
+
+<pre>
+    /* write some text in the window ...                                                               */
+    /* note that function message() is defined in guiUtilities as a general-purpose routine to write    */
+    /* to the predefined display widget text_output ... notice how we didn't declare text_output above */
+    /* we didn't have to because it is declared in guiUtilities                                        */
+ 
+    message("Waiting to start .... image statistics will be displayed here");
+ 
+ 
+    /*************************************************************************************/
+    /*   This is where the definition of the GUI ends and the normal run() loop begins   */
+    /*************************************************************************************/
+ 
+    while (isStopping() != true) { // the thread continues to run until isStopping() returns true
+  
+       DVwindow->redraw();
+ 
+       Fl::check();         // refresh the GUI   .... we do it this way rather than calling Fl::run() as we nomally would 
+                             // because we do not want to cede control to the event loop 
+</pre>
+
+Further down this loop we have occasion to interact with the  _FLTK_ widgets, e.g. to read an image from a port, copy it to the local format suitable for display, and then display it.  
+
+<pre>
+       /*** read colour image ... do not block if image is not received ***/
+ 
+       rgbYARPImage = colourImagePortIn->read(false);
+ 
+       if (rgbYARPImage != NULL) {
+ 
+          rgb_width  = rgbYARPImage->width();  
+          rgb_height = rgbYARPImage->height();
+          rgb_depth  = 3;
+     
+          if (debug) printf("protoComponentGUI: rgb width = %d, rgb height = %d, rgb depth = %d\n",rgb_width, rgb_height, rgb_depth);
+  
+          if (rgbDVImage h2. NULL) {
+              rgbDVImage = new DVimage(rgb_width, rgb_height, rgb_depth);
+          }
+ 
+ 
+          /*  now copy the image to local format */
+  
+          for (x = 0; x < rgb_width; x++) {
+             for (y = 0; y < rgb_height; y++) {
+                rgbPixel = rgbYARPImage->safePixel(x,y);  
+                rgbDVImage->put_pixel(x, y, rgbPixel.r, 0);
+                rgbDVImage->put_pixel(x, y, rgbPixel.g, 1);
+                rgbDVImage->put_pixel(x, y, rgbPixel.b, 2);
+            }
+          } 
+  
+          display1->draw(rgbDVImage); 
+       }
+       else {
+          if (debug) printf("protoComponentGUI: colour image not received\n");
+       }
+</pre>
+
+We also read the image statistics from another port, process them, and then display them in a text box.
+  
+<pre>
+       /* read the image statistics ... do not block if bottle is not received*/
+ 
+       statisticsMessage = statisticsPortIn->read(false);
+      
+       if (statisticsMessage != NULL) {
+ 
+          /* for some strange reason, YARP puts double quotes around every individual string in a bottle so we strip them here */
+ 
+          j=0;
+          for (i=0; i<min(STRINGLENGTH-1,(int)strlen(statisticsMessage->toString().c_str()));i++) {
+             if (statisticsMessage->toString().c_str()[i]!='\"') {
+                modifiedString[j] = statisticsMessage->toString().c_str()[i];
+                j++; 
+             }
+          }
+          modifiedString[j]='\0';
+ 
+ 
+          /* now copy the message to the display */
+ 
+          message(modifiedString);
+          if (debug) cout << "protoComponentGUIThread: statistics message is " << modifiedString << endl;    
+       }
+       else {
+          if (debug) printf("protoComponentGUI: statistics not received\n");
+       }
+</pre>
+
+Finally, we can use the threshold value set by the  _FLTK_ valuator and send it on a port (to *protoComponent*).
+ 
+<pre>
+       /*** write the threshold ***/
+ 
+       VectorOf<int> &thresholdVector = thresholdPortOut->prepare(); 
+       thresholdVector.resize(1);
+       thresholdVector(0) = *thresholdValue;
+  
+       thresholdPortOut->write();
+</pre>

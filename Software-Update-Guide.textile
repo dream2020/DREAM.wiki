@@ -1,0 +1,39 @@
+This guide provides a step-by-step guide to periodically update the DREAM software once it has been installed (by following the instructions in the [[Software Installation Guide]]).  In fact, this guide is a selective subset of the instructions in the installation guide.  
+
+h2. Do an _Update_ from the DREAM Repository
+
+Assuming you are using the TortoiseSVN client, do the following.
+
+* Launch Windows Explorer from the start menu.
+* Right-click on the <code>C:\DREAM</code> directory. This will bring up a menu: select _SVN Update_. TortoiseSVN will now copy any new or changed files from DREAM repository to your local directory, i.e. <code>C:\DREAM</code>.
+&nbsp;
+
+Next, run CMake against the <code>C:DREAM\release</code> directory to rebuild the MSVC++ <code>.sln</code> solution file so that you can compile all the DREAM executable components.
+
+* Launch the CMake GUI from the start menu.
+* In the _Where is the source code:_ input (browse to)  <code>C:\DREAM\release</code>
+* In the _Where to build the binaries:_ input (browse to) <code>C:\DREAM\release\build</code>
+* Select _File > Delete Cache_ from the top menu (you *must* do this the first time in case there is an old invalid configuration in the DREAM directory)
+* Click _Configure_
+* Select Visual Studio 10 (2010) from the drop-down menu as the generator for the project
+* Select _Specify toolchain for cross-compiling_ and click _Next_
+* Specify the toolchain: <code>C:\NaoQi\toolchain-pc.came</code>, click _Finish_, and watch CMake configure your project. *Note:* CMake may produce some warnings (resulting from NaoQi) and the dialogue box will be highlighted in red so ...
+* Click _Configure_ again and everything should be fine
+* Click _Generate_  to create the MSVC++ <code>DREAM.sln</code> file in <code>C:\DREAM\release\build</code>
+  
+&nbsp;
+
+Launch MSVC++ and build the DREAM component executables.  
+
+* Go to the <code>C:\DREAM\release\build</code> directory and open the <code>DREAM.sln</code> file.  This launches Microsoft Visual C++ 2010 Express.
+* Select <code>Release</code> in the _Solutions Configuration_ box.
+* Select  _Build > Configuration Manager_ from the menu and make sure the _INSTALL_ check-box is ticked. *Note:* You must do this every time you regenerate _DREAM.sln_ with CMake. 
+* Select _Build > Build Solution_ from the top menu, (if you don't see this and you see  _Debug > Build Solution_ instead, it's probably because your IDE is set to basic settings. To change this, select _Tools > Settings > Expert Settings_).
+
+This will compile and link the components in the the <code>C:\DREAM\release\bin</code> directory.  
+
+Your DREAM system should now be up to date. 
+
+To run the DREAM system, follow the instructions on the [[Software Users Guide]].
+
+----

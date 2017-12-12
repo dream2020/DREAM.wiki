@@ -1,0 +1,202 @@
+Here we finally explain how to get the component to do some work: the functionality associated with computation and communication. This is defined in the  *protoComponentComputation.cpp* file.   This functionality revolves around the  *Thread*  and  *RateThread* classes: how to access the parameters passed to it from the derived *RFModule* object, how to perform some useful work.
+
+h2. Using Threads to Implement Your Algorithm  
+
+For the module to actually do anything, it should start or stop threads using the YARP "Thread":http://wiki.icub.org/yarpdoc/classyarp_1_1os_1_1Thread.html and "RateThread":http://wiki.icub.org/yarpdoc/classyarp_1_1os_1_1RateThread.html classes. Typically, these threads are started and stopped in the *configure* and *close* methods of the RFModule class. If you are writing a control loop or an algorithm that requires precise scheduling your should use the "RateThread":http://wiki.icub.org/yarpdoc/classyarp_1_1os_1_1RateThread.html class.
+
+Just as the starting point in writing a component for the DREAM repository is to develop a sub-class of the "yarp::os::RFModule":http://wiki.icub.org/yarpdoc/classyarp_1_1os_1_1RFModule.html class,  *the starting point for implementing the algorithm within that component is to develop a sub-class of either "Thread":http://wiki.icub.org/yarpdoc/classyarp_1_1os_1_1Thread.html or "RateThread":http://wiki.icub.org/yarpdoc/classyarp_1_1os_1_1RateThread.html.*
+
+In the following, we will explain how to do it with "Thread":http://wiki.icub.org/yarpdoc/classyarp_1_1os_1_1Thread.html; it's straightforward to extend this to "RateThread":http://wiki.icub.org/yarpdoc/classyarp_1_1os_1_1RateThread.html: effectively, you provide an argument with the *RateThread* instantiation specifying the period with which the thread should be spawned; the thread just runs once so that you don't have to check *isStopping()* to see if the thread should end as in the "Thread":http://wiki.icub.org/yarpdoc/classyarp_1_1os_1_1Thread.html example below.
+
+*Perhaps one of the best ways of thinking about this is to view it as a two levels of encapsulation, one with *RFModule*, and another with *Thread*; the former deals with the configuration of the module and the latter dealing with the execution of the algorithm.* The only tricky part is that somehow these two objects have to communicate with one another.  
+
+You need to know three things (two of which  we can covered already):
+
+# The thread is instantiated and started in the *configure()* method.  
+# The thread is stopped in the *close()* method.   
+# When the thread is instantiated, you pass the module parameters to it as a set of arguments (for the constructor).
+
+Let's begin with the definition of a thread *ProtoComponentThread* (capital P because we are going to create a sub-class) and then turn our attention to how it is used by *protoComponent*.
+
+h2. An example of how to use the *Thread* class  
+
+First, we define a sub-class, or derived class, of the *yarp::os::Thread* class.  The algorithm's variables -  _and specifically the thread's parameters and ports_ - go in the private data members part and you need to override four methods:
+
+# *ProtoComponentThread::ProtoComponentThread();           // the constructor*
+# *bool threadInit();                                    // initialize variables and return true if successful*
+# *void run();                                           // do the work*
+# *void threadRelease();                                 // close and shut down the thread*
+
+There are a number of important points to note.
+
+First, the variables in the *ProtoComponentThread* class which represent the thread's parameters and port should be pointer types and the constructor parameters should initialize them.  In turn, the arguments of the *protoComponentThread* object instantiation in the *configure()* should be the addresses of (pointers to) the module parameters and ports in the *protoComponentThread* object.  In this way, the thread's parameter and port variables are just references to the original module parameters and ports that were initialized in the *configure* method of the *protoComponent* object.
+
+Second, *threadInit()* returns *true* if the initialization was successful, otherwise it should return *false*.  This is significant because if it returns *false* the thread will not subsequently be run.
+
+Third,  *the *run()* method is where the algorithm is implemented.* Typically, it will run continuously until some stopping condition is met.  This stopping condition should include the return value of a call to the *yarp::os::Thread::isStopping()* method which flags whether or not the thread is to terminate.  In turn, the value of  *yarp::os::Thread::isStopping()* is determined by the  *yarp::os::Thread::stop()* method which, as we saw already, is called in *protoComponent.close()*.
+
+The following is an example declaration and definition of the *ProtoComponentThread* class taken from *protoComponent.h*
+
+<pre>
+ /** @file protoComponent.h  Interface file for the example DREAM component */
+  
+ #include <yarp/os/Thread.h>
+  
+ using namespace std;
+ using namespace yarp::os; 
+ using namespace yarp::sig;
+   
+ class ProtoComponentThread : public Thread {
+ 
+ private:
+ 
+    /* class variables */
+ 
+    bool               debug;
+    int                x, y;
+    PixelRgb           rgbPixel;
+    ImageOf<PixelRgb> *image;
+    int               *thresholdValue;   
+    VectorOf<int>     *thresholdVector;
+    int               numberOfForegroundPixels;
+ 
+    /* thread parameters: they are pointers so that they refer to the original variables in protoComponent */
+ 
+    BufferedPort<ImageOf<PixelRgb> > *imagePortIn;
+    BufferedPort<VectorOf<int> >     *thresholdPortIn; 
+    BufferedPort<ImageOf<PixelRgb> > *imagePortOut; 
+    BufferedPort<Bottle>             *statisticsPortOut; 
+    
+   public:
+  
+     /* class methods */
+  
+     ProtoComponentThread(BufferedPort<ImageOf<PixelRgb> > *imageIn, 
+                          BufferedPort<VectorOf<int> >     *thresholdIn, 
+                          BufferedPort<ImageOf<PixelRgb> > *imageOut,
+                          BufferedPort<Bottle>             *statisticsOut, 
+                          int *threshold );
+     bool threadInit();     
+     void threadRelease();
+     void run(); 
+ };
+
+ /* protoComponentComputation.cpp Implementation file for the computation and communication aspects of protoComponent */
+ 
+ ProtoComponentThread::ProtoComponentThread(BufferedPort<ImageOf<PixelRgb> > *imageIn, 
+                                            BufferedPort<VectorOf<int> >     *thresholdIn, 
+                                            BufferedPort<ImageOf<PixelRgb> > *imageOut,
+                                            BufferedPort<Bottle>             *statisticsOut, 
+                                            int *threshold)
+ {
+    imagePortIn       = imageIn;
+    thresholdPortIn   = thresholdIn;
+    imagePortOut      = imageOut; 
+    statisticsPortOut = statisticsOut;
+    thresholdValue    = threshold;
+ }
+ 
+ bool ProtoComponentThread::threadInit() 
+ {
+    /* initialize variables and create data-structures if needed */
+ 
+    debug = false;
+ 
+    return true;
+ } 
+ 
+ void ProtoComponentThread::run(){
+ 
+    /* 
+     * do some work ....
+     * for example, convert the input image to a binary image using the threshold provided 
+     */ 
+    
+    unsigned char value;
+    double start;
+  
+    start = yarp::os::Time::now(); // start time
+ 
+    while (isStopping() != true) { // the thread continues to run until isStopping() returns true
+   
+       if (debug)
+          cout << "protoComponentThread: threshold value is " << *thresholdValue << endl;
+       
+       /* read image ... block until image is received */
+ 
+       do {
+          image = imagePortIn->read(true);
+       } while ((image h2. NULL) && (isStopping() != true));  // exit loop if shutting down;
+       
+       if (isStopping()) break; // abort this loop to avoid make sure we don't continue and possibly use NULL images 
+ 
+ 
+       /* read threshold ... block if threshold is not received */
+       /*
+       do {
+          thresholdVector = thresholdPortIn->read(false);
+       } while ((thresholdVector h2. NULL) && (isStopping() != true));  // exit loop if shutting down;
+       */
+   
+       /* read threshold ... do not block if threshold is not received */
+ 
+       thresholdVector = thresholdPortIn->read(false);
+     
+       if (thresholdVector != NULL) {
+             *thresholdValue = (int) (*thresholdVector)[0];
+       }
+ 
+ 
+       if (debug)
+          cout << "protoComponentThread: threshold value is " << *thresholdValue << endl;
+       
+ 
+       /* write out the binary image */
+ 
+       ImageOf<PixelRgb> &binary_image = imagePortOut->prepare();
+       binary_image.resize(image->width(),image->height());
+ 
+       numberOfForegroundPixels = 0;
+ 
+       for (x=0; x<image->width(); x++) {
+          for (y=0; y<image->height(); y++) {
+ 
+              rgbPixel = image->safePixel(x,y);
+ 
+              if (((rgbPixel.r + rgbPixel.g + rgbPixel.b)/3) > *thresholdValue) {
+                 value = (unsigned char) 255;
+                 numberOfForegroundPixels++;
+              }
+              else {
+                 value = (unsigned char) 0;
+              }
+ 
+              rgbPixel.r = value;
+              rgbPixel.g = value;
+              rgbPixel.b = value;
+ 
+              binary_image(x,y) = rgbPixel;
+           }
+        }
+        
+        imagePortOut->write();
+ 
+        /* write out the image statistics */
+ 
+        Bottle &statisticsMessage = statisticsPortOut->prepare();
+ 
+        statisticsMessage.clear();
+ 
+        statisticsMessage.addInt((int)(yarp::os::Time::now()-start));
+        statisticsMessage.addString("seconds elapsed");
+        statisticsMessage.addString(" - foreground pixel count is");
+        statisticsMessage.addInt(numberOfForegroundPixels);
+        statisticsPortOut->write();
+    }
+ }
+ 
+ void ProtoComponentThread::threadRelease() 
+ {
+    /* for example, delete dynamically created data-structures */
+ }
+</pre>

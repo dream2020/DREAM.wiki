@@ -1,0 +1,439 @@
+h2. Overview
+
+This guide provides 
+
+* The procedure that should be followed to *test a component* before submitting it for integration;
+
+* Guidelines on *what files should* and *should not* be submitted for integration and how these files should be organized in directories;
+
+* The procedure that should be followed when *actually submitting* the component for integration;
+
+* A reduced *checklist of conditions* that a component must satisfy before it can be included in the release version of the DREAM software;
+
+* The procedure that will be followed by the *system integrators* to integrate the component into the release version of the DREAM system. 
+
+The original version of the checklist appears in the quality assurance procedures described in "Deliverable D3.3":http://www.dream2020.eu/wp-content/uploads/2014/11/DREAM_Deliverable_D3.3.pdf . This checklist is derived from the manadatory standards in "Deliverable D3.2":http://dream2020.eu/wp-content/uploads/2014/11/DREAM_Deliverable_D3.2.pdf , Appendices A-C. 
+A description of the system architecture, i.e. the placeholder system components and their associated ports, is included in the [[System Architecture Guide]] for reference.  This is described in more detail in "Deliverable D3.1":http://dream2020.eu/wp-content/uploads/2014/11/DREAM_Deliverable_D3.1.pdf .
+
+*Note:* While we expect that groups of components will form sub-systems within each major element of the system architecture, the basis for integration is still the individual component and its unit test (with stubs and drivers, possibly combined, where necessary).     Sub-systems will be formed by xml applications but we use a flat directory structure for all the individual elements, i.e. the components (see Sections [[Guidelines on what files should be submitted|Software Integration Guide#guidelines-on-what-files-should-and-should-not-be-submitted-for-integration]] on what files should and should not be submitted for integration and [[Guide to Submitting Software for Integration|Software Integration Guide#submitting-software-for-integration]]  below).  Unless the number of components becomes unmanageably large, we will not collect sub-system components logically in sub-directories.
+
+----
+
+h2.  Component Unit Testing 
+
+A unit test checks the behaviour of a software unit — in this case a component — without being concerned with what is going on inside the unit. Typically, it does this by providing a representative sample of input data, by describing the expected results, and then by running the component against this test data to see whether or not the expected results are achieved.
+
+Unit tests are intended to be stand-alone tests of an individual component.  In almost every case, the component will need to input and output data using its ports. 
+
+If these ports *are not already defined in the system architecture placeholder components* then you need to provide 
+
+* a separate driver component to send data for all other input ports 
+
+* a separate stub component to receive data for all other output ports
+
+The stub and driver functionality can be encapsulated in a single component if you prefer.  Also, the stub and driver components can read and write that data from a file, if necessary.  The placeholder components just generate random data (in the right format, of course).
+
+
+*Component software developers must provide a unit test with every component submitted for integration into the DREAM release.* This test comprises two parts: an XML application and a test description.
+
+h3. The Component Test Application 
+
+* The XML application file should be named after the component but with the suffix TEST, for example <code>myComponentTEST.xml</code>.
+
+* The XML application should launch 
+** the component being tested
+** the required system architecture placeholder components (if the component being integrated uses their ports) 
+** the driver and and components (if other ports are being used)
+
+* The XML application should connect the component being tested to the system architecture placeholder components (if necessary) and the driver and stub components (if necessary).
+
+* Source (input) and sink (output) data files that are used by the driver and stub components should be located in the component's <code>config</code> directory (see below). 
+
+* If driver or stub components are used, they should be submitted just like another component, i.e. is a separate component specific directory (see below). *Note that drivers and stubs do not have to adhere to the standards for integrated DREAM components*.
+
+* If the component requires any libraries (with at link time, e.g. <code>*.lib</code>, or at runtime, e.g. <code>*.dll</code>), these should also be located in the component's <code>config</code> directory (see below). 
+
+* The XML application file should be located in the <code>app</code> directory.
+
+h3. The Component Test Description
+
+* Instructions on how to run the test should be included in a README.txt file, also located in the component's <code>app</code> directory.
+
+* In general, these instructions should describe the nature of the test data and the expected results, and it should explain how these results validate the expected behaviour of the component. 
+
+* It should also identify all required resources, included source (input) data files, sink (output) data files, stub and driver components, and any libraries used.
+
+----
+
+h2. Guidelines on what files *should* and *should not* be submitted for integration
+
+* Submit individual components only (library code should be treated the same way as component code; see <code>guiUtilities</code> in the release version).
+
+* Do not put the components in a separate directory: use one directory per component, with <code>src</code>, <code>config</code>, and <code>app</code>  subdirectories in each one.
+
+* Ideally, each component should have its own unit text XML application, even if that application requires other components. 
+
+* It is fine to use the same unit test for each component being submitted if they are all part of a (small) sub-system.
+
+* Do not make local copies of the components in the release directory and then re-submit them.  When running your applications, you should always use the binaries that are in the release directory.
+
+* Only source code and support files should be added to subversion and committed:
+** C++  <code>*.cpp</code> files
+**  <code>*.h</code> files
+** Cmake <code>*.cmake</code>  and <code>*.txt</code>   files
+** <code>*.ini</code> configuration files
+** <code>*.xml</code>  application files 
+** Supporting <code>*.txt</code> files, e.g. <code>README.txt</code>  
+** Required data files
+** Required library files, either <code>*.lib</code> or <code>*.dll</code> 
+
+* *%{color:red}Do not commit executable and project files, i.e. files in your bin and build directories.%*
+
+* *On the other hand, if the component depends on library files, either <code>*.lib</code> or <code>*.dll</code>, you should commit these too (put them in the config directory; see above).*
+
+
+
+----
+
+h2. Submitting Software for Integration
+
+*Developers should submit their software by transferring it to a sub-directory in the submitted branch of the subversion repository (see figure below), adding it to subversion, committing the change, and then sending an email to integration@dream2020.eu with the path to the component being submitted in the subject line.*
+
+The email should contain the following information.
+
+* The name of the component being submitted for integration
+* The name(s) of any stub or driver components used in the unit test
+* The names of any system architecture placeholder components used in the unit test
+* The names of any files access by any of the components (including the component being integrated, the driver and stub components)
+
+For example, if you are from partner HIS submitting two components <code>myFirstComponent</code> and <code>mySecondComponent</code>, along with a stub component <code>myStubComponent</code> and a driver component <code>myDriverComponent</code>, the directory structure and files would look something like the following.
+
+<pre>
+ DREAM
+    Submitted
+       HIS 
+          myFirstComponent
+             src
+                myFirstComponent.h
+                myFirstComponentMain.cpp
+                myFirstComponentConfiguration.cpp 
+                myFirstComponentComputation.cpp
+             app
+                myFirstComponentTEST.xml
+                README.txt
+             config
+                myFirstComponent.ini
+          mySecondComponent
+             src
+                mySecondComponent.h
+                mySecondComponentMain.cpp
+                mySecondComponentConfiguration.cpp 
+                mySecondComponentComputation.cpp
+             app
+                mySecondComponentTEST.xml
+                README.txt
+             config
+                mySecondComponent.ini
+          myStubComponent
+             src
+                myStubComponent.h
+                myStubComponentMain.cpp
+                myStubComponentConfiguration.cpp 
+                myStubComponentComputation.cpp
+          myDriverComponent
+             src
+                myDriverComponent.h
+                myDriverComponentMain.cpp
+                myDriverComponentConfiguration.cpp 
+                myDriverComponentComputation.cpp
+</pre>
+
+*Developers should never commit any changes they may make to the two files in the root DREAM directory (<code>C:/DREAM/DREAM_ROOT.ini</code>  and <code>C:/DREAM/ymanager.ini</code>).*   If you are using TortoiseSVN, you can avoid doing this by applying the following procedure to any 'versioned' file that is in the DREAM SVN respository that you don't want to be committed.  During the commit process, you will see a list of the files to be committed. Right-click on the one you *do not* want to be committed (e.g. <code>DREAM_ROOT.ini</code>) and select ''Move to changelist > ignore-on-commit'' from the menu.
+
+----
+
+h2. Before You Submit ... Run the componentChecker
+
+componentChecker is a utility component in the DREAM release directory.   It will do a partial check of the items on the integration checklist (see next section).  It is just partial, so you should still go through the checklist yourself on paper before submitting.   Still,  the componentChecker will speed up this process.   
+
+*Please do not leave it to the system integrators to do this checking for you.*
+
+All you have to do is give it the location of components you want to check and then run the componentCheckTEST application from gyarpmanager.
+
+*Step 1*: make sure you have a current version of the DREAM release (update and recompile it if necessary).
+
+*Step 2*: go to C:\DREAM\release\tools\componentChecker\config and edit the componentChecker.ini config file.
+
+It will look like this
+
+<pre>
+  #This is the default baseDirectory 
+  # 
+  baseDirectory   C:/DREAM/release/components
+  reportPath      C:/DREAM/release/checkReport.txt 
+  #
+  #this is what we use when integrating components (in this case PLYM components)
+  #
+  #baseDirectory   C:/DREAM/submitted/PLYM
+  #reportPath      C:/DREAM/submitted/PLYM/checkReport.txt
+</pre>
+
+Comment out the default settings and uncomment out the settings for use when integrating components.   Set the path to where your component are.  *This should be the parent directory, i.e. the directory that contains the directories of each component you intend submitting* (remember: each component is in a directory of its own with the same name as that component; see previous section).  For convenience, set the same path for the report.  
+
+
+<pre>
+  #This is the default baseDirectory 
+  # 
+  # baseDirectory   C:/DREAM/release/components
+  #reportPath       C:/DREAM/release/checkReport.txt 
+  #
+  #this is what we use when integrating components (in this case HIS components)
+  #
+  baseDirectory      C:/DREAM/submitted/HIS
+  reportPath         C:/DREAM/submitted/HIS/checkReport.txt
+</pre>
+
+In the example above, componentChecker will check the component that have been submitted by HIS.  Don't forget to save the config file.
+
+*Step 3*:  Run yarpserver and yarp run --server /dream1 in two command prompt windows, as usual.  
+
+*Step 4*:  Open a new command prompt window, go to C:/DREAM, and run gyarpmanager.  
+
+*Step 5*:  Select componentCheckerTEST from the application menu and click Run.  The report will appear where you have specified in the reportPath above.
+
+If you have already submitted components for integration and you have not yet run componentChecker against them, it is not too late (provided they have not yet been integrated and are still in the submitted directory).  You can still do it simply by specifying the path to the components, just like the HIS one above.
+
+*You are STRONGLY encouraged to do this. Do not leave it to the system integrators to do this checking for you.*
+
+----
+
+h2. Integration Checklist
+
+_For a pdf version of this list, please_ "click here":http://www.dream2020.eu/wp-content/uploads/2016/08/Integration-Checklist-2.pdf
+
+h3. Files and Directories  
+
+1. %{font-size:16pt}[&nbsp; ]% Are files for a single component stored in a directory with the same name as the component? For the purposes of this checklist, we will use <code><notextile><</notextile>componentName<notextile>></notextile></code> to stand for the component name. For example, if we were integrating a component named <code>myComponent</code>, then we would use <code>myComponent</code> everywhere we find <code><notextile><</notextile>componentName<notextile>></notextile></code> in the following.  Note that the leading letter is in lowercase. 
+
+2. %{font-size:16pt}[&nbsp; ]% Does this directory has three sub-directories: <code>src</code>, <code>app</code>, and <code>config</code>?
+
+Does the src directory contain one header file and three source files, named as follows.
+
+p(. 3.1 %{font-size:16pt}[ &nbsp;]% <code><componentName>.h</code>
+3.2 %{font-size:16pt}[ &nbsp;]% <code><componentName>Main.cpp</code>
+3.3 %{font-size:16pt}[ &nbsp;]% <code><componentName>Configuration.cpp </code>
+3.4 %{font-size:16pt}[ &nbsp;]% <code><componentName>Computation.cpp</code>
+
+4. %{font-size:16pt}[ &nbsp;]% Does the <code>app</code> directory contain an XML application file named after the component but with the suffix <code>TEST</code>: <code><componentName>TEST.xml</code>?
+
+5. %{font-size:16pt}[&nbsp; ]% Does the <code>app</code> directory contain a <code>README.txt</code>?   
+
+6. %{font-size:16pt}[&nbsp;  ]% Does the <code>config</code> directory contains a <code><componentName>.ini</code> configuration file?
+
+7. %{font-size:16pt}[&nbsp;  ]% Does the configuration file contain the key-value pairs that set the component parameters?
+
+8. %{font-size:16pt}[&nbsp;  ]% Is each key-value pair written on a separate line?
+
+%{color:red}Note that the instructions in the <code>README.txt</code> file should identify all system architecture ports used by the component (i.e. any port that is defined in one of the three system architecture placeholder components <code>sensoryInterpretation</code>,  <code>childBehaviourClassification</code>,  or <code>cognitiveControl</code>).%
+
+----
+
+h3. Internal Source Code Documentation
+
+Does the <code><componentName>.h </code> file contain a documentation comment with the following sections and accompanying text:
+
+9. &nbsp;  %{font-size:16pt}[&nbsp;  ]% &nbsp; &nbsp; <code>/** @file <componentName>.h  <one line to identify the nature of the file></code>
+
+
+10. %{font-size:16pt}[&nbsp;  ]% &nbsp; &nbsp; &nbsp; &nbsp;  <code> * <version information> </code>
+
+
+11. %{font-size:16pt}[&nbsp;  ]% &nbsp; &nbsp; &nbsp; &nbsp; <code> * <date> </code>
+
+
+12. %{font-size:16pt}[&nbsp;  ]% &nbsp; &nbsp; &nbsp; &nbsp; <code> * \section component_description Component Description </code>
+
+
+13. %{font-size:16pt}[&nbsp;  ]% &nbsp; &nbsp; &nbsp; &nbsp; <code> * <some meaningful descriptive text> </code>
+
+
+14. %{font-size:16pt}[&nbsp;  ]% &nbsp; &nbsp; &nbsp; &nbsp; <code> * \section lib_sec Libraries</code>
+
+
+15. %{font-size:16pt}[&nbsp;  ]% &nbsp; &nbsp; &nbsp; &nbsp; <code> * \section parameters_sec Parameters</code>
+
+
+16. %{font-size:16pt}[&nbsp;  ]% &nbsp; &nbsp; &nbsp; &nbsp; <code> * <notextile><b></notextile>Command-line Parameters <notextile></b></notextile></code>
+
+
+17. %{font-size:16pt}[&nbsp;  ]% &nbsp; &nbsp; &nbsp; &nbsp; <code> * <notextile><b></notextile>Configuration File Parameters <notextile></b></notextile></code>
+
+
+18. %{font-size:16pt}[&nbsp;  ]% &nbsp; &nbsp; &nbsp; &nbsp; <code> * \section portsa_sec Ports Accessed</code>
+
+
+19. %{font-size:16pt}[&nbsp;  ]% &nbsp; &nbsp; &nbsp; &nbsp; <code> * \section portsc_sec Ports Created</code>
+
+
+20. %{font-size:16pt}[&nbsp;  ]% &nbsp; &nbsp; &nbsp; &nbsp; <code> * <notextile><b></notextile>Input ports<notextile></b></notextile></code>
+
+
+21. %{font-size:16pt}[&nbsp;  ]% &nbsp; &nbsp; &nbsp; &nbsp; <code> * <notextile><b></notextile>Output ports<notextile></b></notextile></code>
+
+
+22. %{font-size:16pt}[&nbsp;  ]% &nbsp; &nbsp; &nbsp; &nbsp; <code> * <notextile><b></notextile>Port types <notextile></b></notextile></code>
+
+
+23. %{font-size:16pt}[&nbsp;  ]% &nbsp; &nbsp; &nbsp; &nbsp; <code> * \section in_files_sec Input Data Files</code>
+
+
+24. %{font-size:16pt}[&nbsp;  ]% &nbsp; &nbsp; &nbsp; &nbsp; <code> * \section out_data_sec Output Data Files</code>
+
+
+25. %{font-size:16pt}[&nbsp;  ]% &nbsp; &nbsp; &nbsp; &nbsp; <code> * \section conf_file_sec Configuration Files</code>
+
+
+26. %{font-size:16pt}[&nbsp;  ]% &nbsp; &nbsp; &nbsp; &nbsp; <code> * \section example_sec Example Instantiation of the Component</code>
+
+
+27. %{font-size:16pt}[&nbsp;  ]% &nbsp; &nbsp; &nbsp; &nbsp; <code> * \author</code>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <code>* <forename> <surname></code>
+ 
+
+Do all source files contain a block comment that gives the copyright notice, as follows.
+
+<pre>
+ /*
+  * Copyright (C) 2014 DREAM Consortium
+  * FP7 Project 611391 co-funded by the European Commission
+  *
+  * Author:  <name of author>, <author institute>
+  * Email:   <preferred email address>
+  * Website: www.dream20202.eu
+  *
+  * This program comes with ABSOLUTELY NO WARRANTY.
+  */
+</pre>
+
+p(. 28.1 %{font-size:16pt}[&nbsp; ]% <code><componentName>.h</code>
+28.2 %{font-size:16pt}[&nbsp; ]% <code><componentName>Main.cpp</code>
+28.3 %{font-size:16pt}[&nbsp; ]% <code><componentName>Configuration.cpp </code>
+28.4 %{font-size:16pt}[&nbsp; ]% <code><componentName>Computation.cpp</code>
+
+----
+
+h3. Component Functionality 
+
+29. %{font-size:16pt}[&nbsp; ]% Does <code><componentName>.h</code> contain a declaration of a class derived from<code> yarp::os::RFModule</code>?
+
+<pre>
+ class <ComponentName> : public RFModule {} // first char in uppercase
+</pre>
+
+
+30. %{font-size:16pt}[&nbsp; ]% Is a <code>ResourceFinder </code>class,e.g.<code>ResourceFinder rf</code>, instantiated in <code><componentName>Main.cpp</code>?
+
+
+31. %{font-size:16pt}[&nbsp; ]% Does the component set the default configuration filename, named after the component with a <code>.ini</code> extension, in <code><componentName>Main.cpp</code>?
+
+<pre>
+ rf.setDefaultConfigFile("<componentName>.ini");
+</pre>
+
+32. %{font-size:16pt}[&nbsp; ]% Does the component set the default path (context) in <code><componentName>Main.cpp</code>?
+
+<pre>
+ rf.setDefaultContext("components/<componentName>/config");
+</pre>
+
+33. %{font-size:16pt}[&nbsp; ]% Does the component read all its key-value parameters from either a <code><componentName>.ini</code> configuration file or from the list of command line arguments using the <code>ResourceFinder check()</code> method, called from within the <code>configure() </code> method in <code><componentName>Configuration.cpp</code>:
+
+<pre>
+ <parameterValue> = rf.check("<key>",                // parameter key
+                          Value(<number>),           // default value
+                         "Key value (int)").asInt(); // key value type
+</pre>
+
+34. %{font-size:16pt}[&nbsp; ]% Does the component allow the port names to be set and overridden using the port name key-value parameters in the <code><componentName>.ini</code> configuration file?
+
+35. %{font-size:16pt}[&nbsp; ]% Do all port names have a leading <code>/</code>?
+
+36. %{font-size:16pt}[&nbsp; ]% Do all input and output port names have a trailing :i or :o, respectively?
+
+37. %{font-size:16pt}[&nbsp; ]% Does the component allow the default name of the component to be set and overridden with the <code>--name</code> parameter?
+
+<pre>
+ moduleName            = rf.check("name",
+                        Value("<componentName>"),
+                        "module name (string)").asString();
+
+ setName(moduleName.c_str());
+</pre>
+ 
+38. %{font-size:16pt}[&nbsp; ]% *Optional*: Does the component allow commands to be issued on a special port with the same name as the component by overloading the <code>respond()</code> method in the resource finder <code>RFModule</code> class in <code><componentName>Configuration.cpp</code>?
+
+----
+
+h3. Component Communication 
+
+39. %{font-size:16pt}[&nbsp; ]% Are all _input_ ports named according to the port naming convention: <code>/<component_name>/<port_name>:i</code>
+
+40. %{font-size:16pt}[&nbsp; ]% Are all _output_ ports named according to the port naming convention: <code>/<component_name>/<port_name>:o</code>
+
+----
+
+h3. Component Unit Testing
+
+41. %{font-size:16pt}[&nbsp; ]%  Is a unit test application named <code><componentName>TEST.xml</code>  provided in the <code>app</code> directory?
+
+42. %{font-size:16pt}[&nbsp; ]%  Are unit test instructions provided in a file named <code>README.txt</code> in the <code>app</code> directory?
+
+&nbsp;&nbsp;&nbsp;  42.1 %{font-size:16pt}[&nbsp; ]%  Do the instructions identify the system architecture ports used by the component (i.e. any port that is defined in one of the three system architecture placeholder components   <code>sensoryInterpretation</code>,  <code>childBehaviourClassification</code>,  or <code>cognitiveControl</code>)?
+
+&nbsp;&nbsp;&nbsp;  42.2 %{font-size:16pt}[&nbsp; ]%  Do the instructions identify the resources required to run the test, including source (input) and sink (output) data files, driver and stub components, and libraries?
+
+&nbsp;&nbsp;&nbsp;  42.3 %{font-size:16pt}[&nbsp; ]%  Do the instructions explain how the communication and computation functionality are validated by describing the (sink) output data that will be produced from the (source) input data?
+
+&nbsp;&nbsp;&nbsp;  42.4 %{font-size:16pt}[&nbsp; ]%  Do the instructions explain how the configuration functionality is validated by describing what changes in behaviour will occur if the values for the component parameters in the component configuration (<code>.ini</code>) file are altered?
+
+&nbsp;&nbsp;&nbsp;  42.5 %{font-size:16pt}[&nbsp; ]%  Do the instructions explain how the coordination functionality is validated by describing what changes in behaviour will occur when commands are issued interactively by the user to the component using the port named after the component itself (*optional*)?
+
+43. %{font-size:16pt}[&nbsp; ]%  Does the test application launch the component being tested on a YARP run servers called dream1 using the <code><node> </node></code> construct?
+
+44. %{font-size:16pt}[&nbsp; ]% Does the test application connect the component through its ports to a data source and a data sink (linked either to files or driver/stub components)?
+
+45. %{font-size:16pt}[&nbsp; ]%  Are the data source and sink file resources provided in the <code>config</code> directory (where necessary and as indicated in the README.txt file)?
+
+46. %{font-size:16pt}[&nbsp; ]%  Are the library resources provided in the <code>config</code> directory (where necessary and as indicated in the README.txt file)?
+
+47. %{font-size:16pt}[&nbsp; ]% Are the driver and stub components provided as separate components is a distinct component directory, just like the one being submitted for integration (where necessary and as indicated in the README.txt file)?
+
+
+
+----
+
+h2.  Integration Procedure 
+
+Once the email to "integration@dream2020.eu":mailto:integration@dream2020.eu has been received  (see Section [[Guide to Submitting Software for Integration|Software Integration Guide#submitting-software-for-integration]] above), the system integrators will do the following. 
+
+First, the files submitted will be checked against the checklist set out in the  previous section. Let's assume that they are for a component called </code>myFirstComponent</code>. If all the submitted files pass all the checks the files will then be processed by:
+
+# Doing an SVN update on the DREAM repository
+# Removing any instances of myFirstComponent.exe on the PATH (in order to make sure no old versions of the component interfere with the test).
+# Open a cmd and type “where myFirstComponent”. If the name is missing, myFirstComponent.exe is not on the PATH. 
+# Moving <code>DREAM/submitted/PARTNER/myFirstComponent</code> to <code>DREAM/release/components/myFirstComponent</code> 
+# Adding <code>myFirstComponent</code> to <code>DREAM/release/components/CMakeLists.txt</code>
+# Moving any driver and stub component to <code>DREAM/release/test/componentName</code>
+# Adding driver and stub components to <code>DREAM/release/test/CMakeLists.txt</code>
+# Deleting the 'build files' from the <code>DREAM/release/build</code> folder
+# Running CMake to update VC++ projects with new components
+# Compiling and linking the component as part of the release C++ project (remember to check the INSTALL option in CV++)
+# Verifying that the unit test <code>myFirstComponentTest.xml</code> refers to a valid context under <code>DREAM/release</code> rather than a context that was valid under  <code>DREAM/working</code>, e.g. <code><parameters>--context components/myFirstComponent/config </parameters> </code>
+# Run componentChecker and verify the report for myFirstComponent
+# Run doxygen and check that the docs output of myFirstComponent looks okay
+# Check items 7 and 8 on the checklist.
+# Check component functionality, specifically items 33 to 38. 
+# Check the unit test (all items)
+# Running the unit test through <code>gyarpmanager</code>
+
+If the newly-integrated component uses any port that is also used by a system architecture placeholder component (e.g.  <code>sensoryInterpretation</code>,  <code>childBehaviourClassification</code>,  or <code>cognitiveControl</code>) then input and output on the placeholder ports will be suppressed so that the new component provides the information on those ports. %{color:red}Remember to identify these ports in the <code>README.txt</code> file.% 

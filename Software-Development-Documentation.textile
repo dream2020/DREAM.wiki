@@ -1,0 +1,34 @@
+Here you will find instructions on how to set up, run, and develop the DREAM software.
+
+h2. DREAM Developer Guides
+
+[[Hardware Setup Guide]]
+[[Software Installation Guide]]
+[[Camera Calibration Guide]]
+[[Software Update Guide]]
+[[Software Users Guide]]
+[[Software Development Guide]]
+[[System Architecture Guide]] 
+*[[Software Integration Guide]]* New improved version! Revised, simplified, and streamlined.
+
+h2. Documentation 
+
+[[Component Reference Manual]]
+<!-- [[Gesture example images]] -->
+
+h3. Documentation for Dream System Tools
+
+[[UserDataExport]]
+
+h2. DREAM Software Engineering Standards
+
+These pages are derived from the mandatory and recommended software engineering standards in Deliverable D3.2. The mandatory standards are contained in Appendices A, B, and C (File Organization, Internal Documentation, and Component Functionality, respectively), as well as Section 4 on Testing. The recommended standards are contained in Appendices D  and E (Programming Style and Programming Practice, respectively).
+
+[[Mandatory Standards for File Organization]]
+[[Mandatory Standards for Internal Documentation]]
+[[Mandatory Standards for Component Functionality]]
+[[Mandatory Standards for Testing]]
+[[Recommended Standards for Programming Style]]
+[[Recommended Standards for Programming Practice]]
+
+----

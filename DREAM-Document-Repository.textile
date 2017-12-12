@@ -1,0 +1,24 @@
+A directory for collaborating on documents has been set up as part of the DREAM svn repository.
+
+This resides one level above the main /DREAM directory that contains the source code, but is part of the same repository (i.e. consistent revision numbers, and the same access privileges & passwords). This structure is shown in the attached image.
+
+!https://dream2020.github.io/RET/images/location-of-doc.png(Location of docs)!
+
+Instructions for access to the /doc part of the repository are similar to those provided in the main [[Software Installation Guide]] with the main difference being the path used:
+
+* The assumption is that you have TortoiseSVN installed
+
+* Using Windows Explorer, navigate to the location where you wish your local copy of the <code>/doc</code> repository to reside
+
+* Right click, and choose the _SVN Checkout_ option
+
+* In the pop-up window, 
+# Enter https://dreamproject.aldebaran.com/svn/dream/doc in the _URL of repository:_ dialogue box.
+# Enter your desired local copy location in the _Checkout directory_: dialogue box (TortoiseSVN may do this for your automatically).
+# Click _OK_.  TortoiseSVN will now copy the <code>/doc</code> repository to this location
+
+* Interact with your local copy of <code>/doc</code> as you would any other svn repository
+
+* The revision numbers are consistent with those of the code <code>/DREAM</code> directory of the repository (i.e. if you commit to the <code>/doc</code> directory, and then to <code>/DREAM</code>, then the revision number will go up by 2)
+
+The use of svn for collaborating on documents is particularly effective if the documents are in latex/bibtex format, since these are stored in plain-text format. This enables the track-changes feature of svn to be used to see what changes have been made to a document between revisions. _Note that this does not work with MS Word documents (collaborating on Google Docs may be a suitable alternative for this)._

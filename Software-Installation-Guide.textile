@@ -1,0 +1,153 @@
+This updated guide provides a step-by-step instructions for downloading, installing, and running the DREAM system. Many of the updates concern the installation of new software.
+
+h2. Operating System
+
+We assume you are running Windows 10 64 bit.
+
+We strongly recommend you turn off the option in Windows Explorer to hide file extensions.  To do this, from Windows Explorer menu bar select _Tools > Folder Options > View_ and make sure the tick box labelled _Hide extensions for known file types_ is not ticked.   If it is ticked, you will have problems identifying certain files later on in this  installation process (e.g. <code>fltk.sln</code>).
+
+If the Windows Explorer menu bar isn't visible, select _Organize > Layout > Menu bar_
+
+h2. C/C++ Compiler 
+
+Download the Microsoft Visual C++ Express compiler, version 10.0 (also known as Visual C++ 2010).  It is important to use this version; earlier versions are no longer supported by Microsoft and later versions cause problems with YARP. 
+
+This is significant because you will be downloading the YARP binaries in the next step and these are version-specific. 
+
+You can download the required compiler from "here":http://dream2020.eu/downloads/vc_web.exe.
+_(You may need to register for a free account with Microsoft to be able to download the software)_
+
+Run the installer and follow the instructions.
+
+It is also necessary to install Microsoft Visual Studio 2010 Service Pack 1 in order to avoid problem with CMake and FLTK (see below). Download and install Service Pack 1 by from "here":http://dream2020.eu/downloads/VS10sp1-KB983509.exe. You can also check to see whether or not you have Service Pack 1 by checking the your version number:  from the Microsoft Visual C++ 2010 Express menu, select _Help > About Visual C++ 2010 Express_.  You will see a message on the top left of the pop-up window something like the following.
+
+<pre>
+Microsoft Visual Studio 2010
+Version 10.0.40219.1 RTMRel
+Microsoft .NET Framework
+Version 4.0.30319 RTMRel
+</pre>
+
+The <code>RTMRel</code> means the "Release To Manufacturing Release''.  If you have Service Pack 1 installed you would see something like the following.
+
+<pre>
+Microsoft Visual Studio 2010 
+Version 10.0.40219.1 SP1Rel
+Microsoft .NET Framework
+Version 4.0.30319 SP1Rel
+</pre>
+
+h2. YARP
+
+Download the YARP v. 2.3.63  binaries for x86, MSVC v. 10.  Here's the "link to the instructions":http://wiki.icub.org/wiki/Downloads#Windows (or you can go  "here":http://sourceforge.net/projects/yarp0/files/yarp2/yarp-2.3.63/windows/yarp_2.3.63_v10_x86_0.exe/download  to download the installer directly if you prefer).
+
+Run the installer and follow the instructions.  The installer will do everything for you including updating your path and adding all the necessary environment variables.
+
+h2. CMake 
+
+Download and install CMake 3.3.2 binaries from "here":https://cmake.org/files/v3.3/cmake-3.3.2-win32-x86.exe.   
+
+h2. FLTK
+
+FLTK is used for implementation of user interfaces. Download and run "FLTK.exe":http://dream2020.eu/downloads/FLTK/FLTK.exe (version 1.3.3). Specify <code>C:\</code> when the installer asks. Extracted files should be located in <code>C:\FLTK</code>. 
+
+Go to <code>C:\FLTK\ide\VisualC2010</code> and launch <code>fltk.sln</code>.
+
+* Select _Release_ from the drop-down _Solution Configurations_ box (you only see this label when you hover over the box; it is located near the centre of the second menu bar)
+* Select _Build > Build Solution_ from the top menu or press _F7_  (if you don't see this and you see  _Debug > Build Solution_ instead, it's probably because your IDE is set to basic settings. To change this, select _Tools > Settings > Expert Settings_)
+* Select _Debug_ from the drop-down option  _Solution Configurations_ box
+* Select _Build > Build Solution_ (or press _F7_)
+
+The CMake files in the DREAM Repository (next section) are configured to use the various FLTK libraries in  <code>C:\FLTK\lib</code> and the include files in <code>C:\FLTK\FL</code>.
+
+h2. NaoQi
+
+NaoQi is used to communicate with the Nao robot and is necessary to compile the DREAM architecture. 
+
+<!-- NaoQi is not free and it is therfore password protected. Please specify user: _dreamteam_ and password: _DreamRET2020_ when prompted. -->
+
+Download and run "NaoQi.exe":http://dream2020.eu/downloads/NaoQi/NaoQi.exe (version 2.1.4.13) and specify <code>C:\</code> when the installer asks for target path.
+
+Next, update your PATH environment variable to include NaoQi: 
+
+* From Start menu, select _Control Panel > System and Security > System > Advanced System Settings_
+* Click _Environment Variables_
+* Select <code>Path</code> from _System Variables_
+* Click _Edit_
+* Add <code>C:\NaoQi\bin;C:\NaoQi\lib</code> (be sure to separate different paths with a semi-colon)
+* Click _OK_
+
+You may also need to set up your Nao robot, for further details please refer to the [[Nao software]] guide.
+
+h2. Camera drivers
+
+Five cameras are used in the DREAM architecture, three RGB usb camera and two Kinects. In order to compile and run components making use of these sensors, the following drivers are needed: 
+
+* Download and install "Kinect SDK v1.8":http://dream2020.eu/downloads/Kinect/KinectSDK-v1.8-Setup.exe
+* Download, unzip and install "ImagingSource USB camera drivers":http://www.dream2020.eu/downloads/dependencies/usbcam_2.8.5_tis.zip
+* You may also download and install "IC Capture":http://www.dream2020.eu/downloads/dependencies/setup_iccapture_2.4.612.2455.en_US.exe for testing RGB cameras
+
+h2. DREAM Repository
+
+The first step is to set up a working copy of the full DREAM SVN repository on your computer.   Specifically, you need to install it so that you have a directory called <code>C:\DREAM</code> with a sub-directory structure shown below.  To do this, you need an SVN client.  We will use the TortoiseSVN client here (you can download it from "here":http://www.tortoisesvn.net/downloads.html and you can find the installation instructions "here":http://tortoisesvn.net/docs/release/TortoiseSVN_en/tsvn-quick-start.html#tsvn-qs-install).  Once you have installed TortoiseSVN, do the following.
+
+* Launch Windows Explorer.
+* Left-click on the _Windows (C:)_ entry in the folder menu to select it.
+* Right-click on the _Windows (C:)_. This will bring up a menu: select _SVN Checkout_.
+* In the pop-up window, 
+# Enter https://dreamproject.aldebaran.com/svn/dream/DREAM in the _URL of repository:_ dialogue box.
+# Enter <code>C:\DREAM</code> in the _Checkout directory_: dialogue box (TortoiseSVN may do this for your automatically).
+# Click _OK_.  TortoiseSVN will now copy the DREAM repository to <code>C:</code>, i.e. you will now have the required <code>C:\DREAM</code> directory. Use your DREAM Redmine username and password to authenticate.
+
+*An important aside: at some point you will want to submit the software you develop for integration into the SVN repository.  Before you do, you must read the instructions in the [[Software Integration Guide]].*
+
+*NOTE: to access the DREAM docs folder for collaborating on documents, please see [[DREAM Document Repository]]*
+
+
+The next step is to build a MSVC++ <code>.sln</code> solution file so that you can compile all the DREAM executable components. To do this, you need to run CMake against the <code>C:DREAM\release</code> directory (where you will find the main <code>CMakeLists.txt</code> file) 
+
+* Make sure that the contents of the <code>C:\DREAM\release\build</code> and <code>C:\DREAM\release\bin</code> folders are empty. *These needs to be checked and emptied before you run Cmake each time or you will get an error message*
+* Launch the CMake GUI.
+* In the _Where is the source code:_ input (browse to)  <code>C:\DREAM\release</code>
+* In the _Where to build the binaries:_ input (browse to) <code>C:\DREAM\release\build</code>
+* Select _File > Delete Cache_ from the top menu (you *must* do this the first time in case there is an old invalid configuration in the DREAM directory)
+* Click _Configure_
+* Select Visual Studio 10 (2010) from the drop-down menu as the generator for the project
+* %{color:red}Select _Specify toolchain for cross-compiling_ and click _Next_%{color:red}
+* %{color:red}Specify the toolchain: <code>C:\NaoQi\toolchain-pc.cmake</code>%, click _Finish_, and watch CMake configure your project. *Note:* CMake may produce some warnings (resulting from NaoQi) and the dialogue box will be highlighted in red so ...
+* Click _Configure_ again and most of the red lines will disappear. Press it one more time and then everything should be fine
+* Click _Generate_  to create the MSVC++ <code>DREAM.sln</code> file in <code>C:\DREAM\release\build</code>
+
+
+Next, update your environment variables. 
+
+* From the Start menu, select _Control Panel > System and Security > System > Advanced System Settings_
+* Click _Environment Variables_
+* Select <code>Path</code> from _System Variables_
+* Click _Edit_
+* Add %{color:red}<code>C:\DREAM\release\bin;C:\DREAM\release\lib</code>% (be sure to separate different paths with a semi-colon)
+* Under _User variables_, click _New_ 
+* Insert <code>DREAM_ROOT</code> in the _Variable name_ box and <code>C:\DREAM</code> in the _Variable value_ box
+* Click _OK_
+ 
+
+Now you are ready to launch MSVC++ and build the DREAM component executables.  
+
+* Go to the <code>C:\DREAM\release\build</code> directory and open the <code>DREAM.sln</code> file.  This launches Microsoft Visual C++ 2010 Express.
+* Select <code>Release</code> in the _Solutions Configuration_ box.
+* Select  _Build > Configuration Manager_ from the menu and make sure the _INSTALL_ check-box is ticked. *Note:* You must do this every time you regenerate _DREAM.sln_ with CMake. 
+* Select _Build > Build Solution_ from the top menu, (if you don't see this and you see  _Debug > Build Solution_ instead, it's probably because your IDE is set to basic settings. To change this, select _Tools > Settings > Expert Settings_).
+
+This will compile and link the components in the the <code>C:\DREAM\release\bin</code> directory.
+
+You should now be able to run all _DREAM release applications_, that is, applications under the _release_ folder (see directory structure below). These have been verified for integration and considered part of the main DREAM system. There are also applications under development, placed in the _working_ directory, these may require other setup instructions not covered by this guide.
+
+To run the test application for the <code>protoComponent</code> example that is provided with the DREAM release, follow the instructions on the [[Software Users Guide]].
+
+&nbsp;
+
+p=. *Logical Directory Structure of the DREAM Repository*
+
+!https://dream2020.github.io/RET/images/directory_structure.png(Directory Structure)!
+
+----

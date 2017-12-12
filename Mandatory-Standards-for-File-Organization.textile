@@ -1,0 +1,66 @@
+h2. Directory Structure 
+
+Files for a single component should be stored in a directory named after the component, e.g. <code>protoComponent</code>. Note that we keep the leading letter in lowercase since this directory refers to a component, not a class (in which case, in most conventions, the leading letter would be in uppercase).
+
+This directory should have three sub-directories: <code>src</code>, <code>app</code>, and <code>config</code> (see figure below).  
+
+The src directory contains the <code>*.c</code>, <code>*.cpp</code>, and <code>*.h</code> files.
+
+The app directory contains the <code>*.xml</code> XML robot application files.
+
+The config directory contains the configuration file, named after the component and with a <code>.ini</code> extension. For example, <code>protoComponent.ini</code>. Other resources, e.g. image files should also be placed in the <code>config</code> directory.
+
+!https://dream2020.github.io/RET/images/directory_structure.png(Directory Structure)!
+
+p=.  *Logical Directory Structure of the DREAM Repository*
+
+h3. Filename Roots and Extensions 
+
+All files should have the same root, reflecting computational purpose of the component, e.g. <code>protoComponent</code>.
+
+Source code files for C and C++ should use a <code>.c</code> and <code>.cpp</code> extension, respectively. Header files should have a <code>.h</code> extension in both cases.
+
+h2. File Organization 
+
+h3. Source Files
+
+Normally, there are three different types of source code file in any given project. These are the interface, implementation, and application files. 
+
+In a Component-Based Software Engineering (CBSE) project, such as DREAM, the source code application file is replaced by the application script file or application XML file that runs the various components and connects them together in a working system.
+
+The interface file is a header file with the class declarations and method prototype declarations but no method implementations (C++) or the function prototype declarations (C).
+
+The implementation file contains the source code for the implementation of each class method (C++) or the source code of each function (C). General purpose functions might eventually be placed in a library.
+
+In DREAM, for YARP modules we further separate the implementation into three files.
+
+* The first source code file — e.g. <code>protoComponentMain.cpp</code> — contains the <code> main()</code>  function that instantiates the module object and calls the <code>runModule</code> method to effect the configuration, coordination, computation, and communication for that component.
+
+* The second source code file — e.g. <code>protoComponentConfiguration.cpp</code> — contains the code that handles the component’s configuration and coordination functionality.
+
+* The third source code file — e.g. <code>protoComponentComputation.cpp</code> — contains the code that handles the component’s computation and communication functionality.
+
+In summary, the implementation of a typical component will comprise four files. Using the <code>protoComponent</code> component as an example, these are:
+
+<pre>
+ protoComponent.h 
+ protoComponentMain.cpp
+ protoComponentConfiguration.cpp 
+ protoComponentComputation.cpp
+</pre>
+
+All four should be placed in the <code>src</code> directory.
+
+h3. Application Files 
+
+The app directory should contain at least one XML application file. It should be named after the component but with the suffix <code>TEST</code>, for example <code>protoComponentTEST.xml</code>. This application file will be used to validate that the component works correctly and will be used to test the component when it is being submitted for integration. Instructions on how to run the test should be included in a <code>README.txt</code> file in the same directory.
+
+h3. Configuration Files 
+
+Each component must have an associated configuration file, named after the component, e.g <code>protoComponent.ini</code>. It is stored in the config directory.
+
+The configuration file contains the key-value pairs that set the component parameters. For readability, each key-value pair should be written on a separate line.
+
+*Note: in general, the configuration file should be compatible with the "YARP configuration file format":http://www.yarp.it/yarp_config_files.html .*
+
+----

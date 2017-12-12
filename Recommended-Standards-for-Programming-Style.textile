@@ -1,0 +1,287 @@
+h2.   Indentation and Line Breaks 
+
+Either three or four spaces should be used as the unit of indentation. Choose one standard and stick to it throughout the code.
+
+
+Do not use tabs to indent text. If you are using Microsoft Visual C++ turn off the tabs option (go to Tools -> Options -> Text Editor -> C/C++ -> Tabs and click the insert spaces radio button; you can set the number of spaces to three or four here too).
+
+
+Avoid lines longer than 80 characters, since they are not handled well by many terminals and tools.
+
+
+When an expression will not fit on a single line, break it according to the following general principles.
+
+* Break after a comma.
+* Break before an operator.
+* Align the new line with the beginning of the expression at the same level on the previous line.
+
+For example, consider the following statements.
+
+<pre>
+ longName1 = longName2 * (longName3 + longName4 - longName5)
+             + 4 * longName6;  // Good break
+ longName1 = longName2 * (longName3 + longName4
+                          - longName5) + 4 * longName6;  // bad break: avoid
+</pre>
+
+h2.  Declarations
+
+h3.  Number Per Line 
+
+One declaration per line is recommended since it encourages commenting:
+<pre>
+ int level; // indentation level
+ int size;  // size of table
+</pre>
+is preferable to:
+
+ int level, size;
+
+Do not put different types on the same line:
+
+ int foo, fooarray[]; //WRONG!
+
+h3.  Initialization 
+
+Initialize local variables where they are declared. The only reason not to initialize a variable where it’s declared is if the initial value depends on some computation occurring first.
+
+h2.  Placement
+
+Put declarations only at the beginning of blocks. A block is any code surrounded by curly braces <code>{</code> and <code>}</code>. Don’t wait to declare variables until their first use. Ideally, declare all variables at the beginning of the method or function block.
+<pre>
+ void myMethod() {
+    int int1 = 0; // beginning of method block
+    if (condition) {
+       int int2 = 0; // beginning of "if" block
+       ...
+    } 
+ }
+</pre>
+
+h3.  Class Declarations
+
+The following formatting rules should be followed:
+
+* No space between a method name and the parenthesis ( starting its parameter list.
+* The open brace { appears at the end of the same line as the declaration statement.
+* Theclosingbrace}startsalinebyitselfindentedtomatchitscorrespondingopeningstatement.
+
+ class Sample {
+         ...
+ }
+
+* Methods are separated by a blank line
+
+h2.  Statements
+
+h3.  Simple Statements
+  
+Each line should contain at most one statement. For example:
+
+<pre>
+ argv++;         // Correct
+ argc++;         // Correct
+ argv++; argc--; // AVOID!
+</pre>
+
+h3.  Compound Statements 
+
+Compound statements are statements that contain lists of statements enclosed in braces <code>{ statements }</code>. See the following sections for examples.
+
+* The enclosed statements should be indented one more level than the compound statement.
+* The opening brace should be at the end of the line that begins the compound statement; the closing brace should begin a line and be indented to the beginning of the compound statement.
+* Braces are used around all statements, even single statements, when they are part of a control structure, such as a if-else or for statement. This makes it easier to add statements without accidentally introducing bugs due to forgetting to add braces.
+
+<pre>
+ if (condition) {
+    a = b;
+ }
+ else {
+    a = c; 
+ }
+</pre>
+
+h3.  <code>return</code> Statements
+
+A return statement with a value should not use parentheses unless they make the return value more obvious in some way. For example:
+
+<pre>
+ return;
+ return myDisk.size();
+ return TRUE;
+</pre>
+
+h3.  <code>if,if-else,if else-if else</code> Statements
+
+The <code>if-else</code> class of statements should have the following form:
+
+<pre>
+ if (condition) {
+    statements;
+ }
+ 
+ if (condition) {
+    statements;
+ } else {
+    statements;
+ }
+  
+ if (condition) {
+    statements;
+ } else if (condition) {
+    statements;
+ } else {
+   statements;
+ }
+</pre>
+
+Always use braces <code>{ }</code>, with <code>if</code> statements. Don’t use
+
+<pre>
+ if (condition) //AVOID!
+    statement;
+</pre>
+
+h3.  <code>for</code> Statements
+
+A <code>for</code> statement should have the following form:
+
+<pre>
+ for (initialization; condition; update) {
+    statements;
+ }
+</pre>
+
+h3.  <code>while</code> Statements
+
+A <code>while</code> statement should have the following form:
+
+<pre>
+ while (condition) {  
+    statements;
+ }
+</pre>
+
+h3.  <code>do-while</code> Statements
+
+A <code>do-while</code> statement should have the following form:
+   
+<pre>
+ do {
+    statements;
+ } while (condition);
+</pre>
+
+h3.  <code>switch</code> Statements
+
+A switch statement should have the following form:
+
+<pre>
+ switch (condition) {
+ case ABC:
+    statements;
+     /* falls through */
+ case DEF:
+    statements;
+    break;
+ case XYZ:
+    statements;
+    break;
+ default:
+    statements;
+   break; 
+ }
+</pre>
+
+Every time a case falls through (i.e. when it doesn’t include a <code>break</code> statement), add a comment where the break statement would normally be. This is shown in the preceding code example with the <code>/* falls through */</code> comment.
+
+
+Every switch statement should include a <code>default</code> case. The break in the default case is redundant, but it prevents a fall-through error if later another case is added.
+
+h2.  Naming Conventions
+
+h3.  C vs. C++h3.  
+
+Naming conventions make programs more understandable by making them easier to read. Since DREAM software uses both the C language and the C++ language, sometimes using the imperative programming and object-oriented programming paradigms separately, sometimes using them together, we will adopt two different naming conventions, one for C and the other for C++. The naming conventions for C++ are derived from the JavaDoc standards.
+
+h3.  C++ Language Conventions 
+
+The following are the naming conventions for identifiers when using C++ and the object-oriented paradigm.
+
+|*Identifier Type* |*Rules for Naming*                               | *Examples*                      |
+|Classes              |Class names should be nouns, in mixed case with
+                            the first letter of each internal word capitalized  | <code>class ImageDisplay</code>     
+                                                                                                          <code>class MotorController</code> |
+|Methods         | Method names should be verbs, in mixed case with              
+                          the first letter in lowercase, with the first                 
+                          letter of each internal word capitalized                         |  <code>int grabImage()</code>
+                                                                                                                    <code>int setVelocity()</code> |
+|Variables       | variable names should be in mixed case with the               
+                   first letter in lowercase, with the first letter   
+                   of each internal word capitalized                  |  <code>int    i;</code> 
+                                                                                           <code>float  f;</code> 
+                                                                                           <code>double pixelValue;</code> |
+|Constants       | The names of variables declared as constants      
+                          should be all uppercase with words separated by                             
+                           underscores <code>_</code>                               | <code>const int WIDTH = 4;</code>    |
+|Type Names      | Typedef names should use the same naming policy as
+                              that used for class names                                           |      |
+|Enum Names   |Enum names should use the same naming policy as 
+                          that used for class names.
+                          Enum labels should should be all uppercase with
+                           words separated by underscores <code>_</code>| <code>typedef uint16 ComponentType</code>
+                                                                                                               <code>enum PinState {</code>
+                                                                                                                   <code>PIN_OFF,</code>
+                                                                                                                  <code> PIN_ON  </code>
+                                                                                                               <code>};</code> |
+
+h3.  C Language Conventions
+
+￼￼￼￼The following are the naming conventions for identifies when using C and the imperative programming paradigm.
+ 
+|*Identifier Type* |  *Rules for Naming*                                   | *Examples*             |
+|Functions       |  Function names should be all lowercase with words      
+                           separated by underscores <code>_</code>        | <code>int  display_image()</code>  
+                                                                                                           <code>void set_motor_control()</code> |
+|Variables       |  variable names should be all lowercase with words    
+                           separated by underscores <code>_</code>          
+                             of each internal word capitalized                  | <code>int    i;</code>  
+                                                                                                    <code>float  f;</code>  
+                                                                                                       <code>double pixel_value;</code>  |
+|Constants       |  Constants should be all uppercase with words       
+                                  separated by underscores <code>_</code>}          |  <code>#define WIDTH 4</code>  |
+|<code>#define</code> 
+ and Macros        |  <code>#define</code> and macro names should all uppercase         
+                             with words separated by underscores <code>_</code>       |   <code>#define SUB(a,b) ((a) - (b))</code>  |
+
+h3.  And Finally: Where To Put The Opening Brace <code>{</code> 
+
+There are two main conventions on where to put the opening brace of a block. In this document, we have adopted the JavaDoc convention and put the brace on the same line as the statement preceding the block. For example:
+
+<pre>
+ class Sample {
+    ...
+ }
+ 
+ while (condition) {
+    statements;
+ }
+</pre>
+
+The second convention is to place the brace on the line below the statement preceding the block and it indent it to the same level. For example:
+
+<pre>
+ class Sample
+ {
+    ... 
+ }
+ 
+ while (condition)
+ {
+    statements;
+ }
+</pre>
+
+If you really hate the JavaDoc format, use the second format, but be consistent and stick to it throughout your code.
+
+----

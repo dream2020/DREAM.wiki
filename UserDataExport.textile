@@ -1,0 +1,50 @@
+User Data Export is a tool for converting user data (stored in the [[user model]] and [[log files]]) to an Excel spread sheet. 
+
+h2. Usage
+
+Simply execute _userDataExport.exe_ located in _DREAM/release/tools/userDataExport_. A window will appear allowing you to specify the path to the [[user model]], in most cases the default path is ok. Click _Export to Excel_, the tool will collect data and generate the excel sheet. When ready, Excel will automatically open with the generated sheet. *NOTE! Depending on the amount of data in the [[user model]] and the logs, the export process may take several minutes*. 
+
+h2. Exported data
+
+The exported Excel file contains one sheet per user in the [[user model]]. 
+Each row on the sheet corresponds to one session. 
+One sheet comprise the following 96 columns: 
+
+h3. General intervention info
+
+* UserID
+* ScriptName	
+* ID: (Row id) 
+* ScriptID
+* SessionID
+* SessionName
+* SessionPartner
+* ScriptTime
+* ScriptEnd
+
+h3. Performance indicators
+
+* Incorrect robot, Incorrect therapist	Incorrect robot, Correct therapist	Correct robot, Incorrect therapist	Correct robot, Correct therapist	
+* Performance1	Performance2	Performance3	Performance4	Performance5	Performance6	Performance7	Performance8	Performance9	Performance10	Performance11	Performance12	Performance13	Performance14	Performance15	Performance16	Performance17	Performance18	Performance19	Performance20	Performance21	
+* TurnTake1	TurnTake2	TurnTake3	TurnTake4	TurnTake5	TurnTake6	TurnTake7	TurnTake8	TurnTake9	TurnTake10	TurnTake11	TurnTake12	TurnTake13	TurnTake14	TurnTake15	TurnTake16	TurnTake17	TurnTake18	TurnTake19	
+
+h3. Engagement
+
+* _Eye contact - Engagement 1:_ Total number of eye-contacts made by the child with the interaction partner (robot/therapist) during a script.
+* _Positive emotion - Engagement2:_  Total number of positive emotions displayed by the child during a script.
+* _Duration present - Engagement 3:_ Number of episodes that the child sits in front of the intervention table.
+* Engagement 4 (score0)	
+* Engagement 4 (score1)
+* Engagement 4 (score2)
+* Engagement 4 (score3)
+
+*Note:* Engagement episodes shorter than 200 ms are ignored. Also, breaks in an episode shorter than 200 ms are ignored and counted as a single on-going episode. 
+
+
+h3. WP5 Performance values
+
+* WP5Perf1	WP5Perf2	WP5Perf3	WP5Perf4	WP5Perf5	WP5Perf6	WP5Perf7	WP5Perf8	WP5Perf9	WP5Perf10	WP5Perf11	WP5Perf12	WP5Perf13	WP5Perf14	WP5Perf15	WP5Perf16	WP5Perf17	WP5Perf18	WP5Turn1	WP5Turn2	WP5Turn3	WP5Turn4	WP5Turn5	WP5Turn6	WP5Turn7	WP5Turn8	WP5Turn9	WP5Turn10	WP5Turn11	WP5Turn12	WP5Turn13	WP5Turn14	WP5Turn15	WP5Turn16	WP5Turn17	WP5Turn18
+
+----
+
+UserDataExport was written in Visual Basic (2017), originally authored by James Kennedy and extended by Robert Homewood and Erik Billing. 

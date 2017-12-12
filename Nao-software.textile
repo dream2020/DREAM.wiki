@@ -1,0 +1,102 @@
+h2. Naoqi robot operating system
+
+Naoqi is the operating system of the Nao robot. Within WP6, we have agreed that Naoqi version *2.1.2.17* should be used. Using a common software version for all Nao robots across the project will facilitate behaviour sharing and support, since differences between Naoqi versions (even sub-versions) can be extensive, and undocumented. The intention behind this page is to provide information on how to install and use this version of Naoqi, and provide links to further information and documentation.
+
+The release notes for this version of Naoqi can be found "here":http://doc.aldebaran.com/2-1/news/2.0/whatsnew_2.1.2.html with the associated API release notes "here":http://doc.aldebaran.com/2-1/news/2.0/naoqi_api_rn2.1.2.html
+
+If your robot needs to be updated, then a number of steps need to be followed (assumes you have "Nao hardware":http://doc.aldebaran.com/2-1/family/body_type.html#nao-version-bodytype > v4, may also work with v3.3 but not tested):
+* Ensure that you have the appropriate version of Choregraphe installed (version 2.1.2.17), instructions "here":http://doc.aldebaran.com/2-1/getting_started/installing.html
+* Download the right version of the Naoqi system image from "https://community.aldebaran.com/":https://community.aldebaran.com/ > Resources > Software to a known location on your PC (you will need your username and password)
+* From Choregraphe, go to Connection > Advanced > Update NAO system and select the system image you just downloaded
+* Follow the instructions: ensure that the robot has enough power and a stable network connection
+* In case of failure, see "this page":http://doc.aldebaran.com/2-1/software/choregraphe/troubleshooting.html#choregraphe-troubleshooting-errorcode
+
+When developing for the Nao, the SDK will need to be installed. Instructions can be found "here":http://doc.aldebaran.com/2-1/dev/cpp/install_guide.html
+
+
+h2. Installing behaviours onto Nao robot
+
+Assumes that the Nao robot is running naoqi 2.1.2.17, and that Choregraphe version 2.1.2 is used (i.e. matching versions).
+
+* Place Choregraphe behaviour project to be loaded on the robot in a known location (e.g. desktop)
+* Connect to Nao using Choregraphe
+* Open the behaviour project
+** At this stage, it is worth testing that the behaviour will run on the robot
+* Install project to Nao using the button in the "Robot Applications" window (typically located in the bottom right of the Choregraphe window)
+* Repeat for other behaviours as required
+
+h2. Manually install Romanian TTS on NAO 2.1
+
+h3. 0. Check current installed language (optional)
+
+* Connect to the robot using ssh (linux) or putty (windows). - (putty: "http://www.putty.org/":http://www.putty.org/  - Refer to specific external documentation)
+* Enter this command:
+<pre><code>
+NaoAlex [0] ~ $ qicli call ALTextToSpeech.getAvailableLanguages
+</code></pre>
+* The answer should be as this one:
+<pre><code>
+ALTextToSpeech.getAvailableLanguages: [ "English" ]
+</code></pre>
+* At this moment, only the english is available
+
+h3. 1. Get the Package
+
+* Download these two files on your computer:
+"http://mangedisque.com/Alma/NaoStuffs/robot-language-romanian-nuance-1-2-0.pkg":http://mangedisque.com/Alma/NaoStuffs/robot-language-romanian-nuance-1-2-0.pkg
+"http://mangedisque.com/Alma/NaoStuffs/ttslib.tar.gz":http://mangedisque.com/Alma/NaoStuffs/ttslib.tar.gz
+
+h3. 2. Install the patched TTS to the robot
+
+* a. Copy the ttslib.tar.gz on your robot using scp (linux) or winscp (or pscp) (windows). - (winscp:  "https://winscp.net/":https://winscp.net/  - Refer to specific external documentation)
+<pre><code>
+computer$ scp ttslib.tar.gz nao@naos_ip:/home/nao/
+</code></pre>
+* The required password is “nao”.
+* b. Extract the archive on the robot from the root account
+<pre><code>
+NaoAlex [0] ~ $ su
+password: (the password is “root”)
+NaoAlex [0] ~ $ tar -xvzf /home/nao/ttslib.tar.gz -C /usr/
+</code></pre>
+* Some warning could appears about timestamp, eg:
+<pre><code>
+tar: lib/altts/libaltts-nuance.so: time stamp 2016-05-09 14:29:06
+is 209657634.260396494 s in the future
+</code></pre>
+
+h3. 3. Restart Naoqi
+
+* (exit first the root account)
+<pre><code>
+root@NaoAlex [0] ~ $ exit
+NaoAlex [0] ~ $nao restart
+</code></pre>
+
+h3. 4. Copy the package to the robot
+
+* eg:
+<pre><code>
+scp  robot-language-romanian-nuance-1-2-0.pkg  nao@naos_ip:/home/nao/
+</code></pre>
+
+h3. 5. Install the package in NAOqi
+
+* You must ask naoqi, to install the  with this command:
+<pre><code>
+python
+</code></pre>
+
+* b. Then copy/paste this code
+<pre><code>
+import naoqi
+pm = naoqi.ALProxy("PackageManager","localhost",9559)
+pm.install("/home/nao/  robot-language-romanian-nuance-1-2-0.pkg  ","audio") tts = naoqi.ALProxy("ALTextToSpeech","localhost",9559) tts.getAvailableVoices()
+tts.getAvailableLanguages()
+tts.setLanguage( "Romanian" )
+tts.say( "O zi buna!" )
+</code></pre>
+
+You should see on screen the new available voice... and heard a “have a nice day sentence” in Romanian.
+
+----

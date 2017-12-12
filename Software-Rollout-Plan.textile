@@ -1,0 +1,927 @@
+h1. Software Rollout Plan
+
+{{>toc}}
+
+This page provides a detailed plan for the rollout of the DREAM software.  In practical terms, this means a specification of software components and a schedule for their integration into the release version. The components will be accompanied by unit test applications and, as the system grows, additional subsystem applications (see [[Guide to Submitting Software for Integration]]  for details).
+
+Components in the plan are grouped under three headings corresponding to the three subsystems in the  [[System Architecture Guide|system architecture]]:   _sensoryInterpretation_, _childBehaviourClassification_, and _cognitiveControl_.
+
+Some of the components will replace functionality in the three placeholder system components. This functionality is encapsulated in the primitives that are defined in the [[System Architecture Guide|system architecture]]. Others will provide functionality that is essentially private to the subsystems of which they are a part.   
+
+Since functionality is exposed by data input and output on the component ports, this plan identifies all the ports used: either ports defined in the system architecture or new component-specific ports.   In the case of component-specific ports, the port protocol is also defined here.
+ 
+In summary, the following plan lists all the components that are envisaged in implementing the DREAM system architecture and provides the following information for each one.
+
+* Component functionality
+* Planned date for integration into the release version
+* Primitives implemented from Deliverable D3.1 (if any)
+* Ports used from the system architecture (if any)
+* Other ports used (if any) and the associated data protocol.
+
+There is a summary of the rollout schedule [[Software Rollout Plan#Rollout Schedule|at the bottom of the page]].
+
+----
+
+!https://dreamproject.aldebaran.com/attachments/download/28/system_highlevel_arch.png!
+
+----
+
+h2. sensoryInterpretation Subsystem
+
+----
+
+h3. usbCameraSource
+
+Component functionality:
+{{collapse(View details...)
+|Read images directly from three cameras and stream them to three Yarp ports.|
+}}
+
+Planned date for integration into the release version: 09/05/2016 (core version); 31/03/2017 (extended version)
+
+Primitives implemented from Deliverable D3.1: None.
+
+Ports used from the system architecture: None
+
+Other ports used and the associated data protocol: None
+{{collapse(View details...)
+|_.Port |_.Port Type|
+|/usbCameraSource/camMid:o  |BufferedPort<ImageOf<PixelRgb>>|
+|/usbCameraSource/camLeft:o  |BufferedPort<ImageOf<PixelRgb>>|
+|/usbCameraSource/camRight:o  |BufferedPort<ImageOf<PixelRgb>>|
+}}
+
+----
+
+h3. usbCameraSelection
+
+Component functionality:
+{{collapse(View details...)
+|Input images from 3 Yarp ports synchronously, and select an image with the best frontal face for further processing to get local information, like eye location, eye gaze, etc.|
+}}
+
+Planned date for integration into the release version: 09/05/2016 (core version); 31/03/2017 (extended version)
+
+Primitives implemented from Deliverable D3.1: None.
+
+Ports used from the system architecture: None.
+
+Other ports used and the associated data protocol:
+{{collapse(View details...)
+|_.Port |_.Port Type|
+|usbCameraSelection/camMid:i         |BufferedPort<ImageOf<PixelRgb>>|
+|/usbCameraSelection/camLeft:i  	|BufferedPort<ImageOf<PixelRgb>>>|
+|/usbCameraSelection/camRight:i	|BufferedPort<ImageOf<PixelRgb>>|
+|/usbCameraSelection/cam:o 	|BufferedPort<ImageOf<PixelRgb>>|
+|/usbCameraSelection/faceLandmark2D:o 	|BufferedPort<VectorOf<double>>|
+|/usbCameraSelection/camID:o	|BufferedPort<VectorOf<int>>|
+|/usbCameraSelection/faceLocation2D:o	|BufferedPort<VectorOf<double>>|
+|/usbCameraSelection/headposeLocal:o	|BufferedPort<VectorOf<double>>|
+|/usbCameraSelection/eyeLocation2D:o	|BufferedPort<VectorOf<double>>|
+|/usbCameraSelection/eyeGazeLocal:o	|BufferedPort<VectorOf<double>>|
+|/usbCameraSelection/faceID:o;	|BufferedPort<VectorOf<int>>|
+|/usbCameraSelection/faceExpression:o	|BufferedPort<VectorOf<double>>|
+}}
+
+----
+
+h3. kinectSource
+
+Component functionality:
+{{collapse(View details...)
+|This component functions in two parts: a) read RGB and depth information from 2 Kinects, and obtain upper the locations of body joints, body centre, arm angles, sound direction of a child; b) read the selected camera ID, 2D face and eye locations and local head and eye gazes from usbCameraSelectioin, and transfer these coordinates to world coordinates.|
+}}
+
+Planned date for integration into the release version: 09/05/2016 (core version); 31/03/2017 (extended version)
+
+Primitives implemented from Deliverable D3.1: None.
+
+Ports used from the system architecture: None.
+
+Other ports used and the associated data protocol: None
+{{collapse(View details...)
+|_.Port |_.Port Type|
+|/kinectSource/camID:i	|BufferedPort<VectorOf<double>>  |
+|/kinectSource/faceLocation2D:i	|BufferedPort<VectorOf<double>>|
+|/kinectSource/headposeLocal:i	|BufferedPort<VectorOf<double>>|
+|/kinectSource/eyeLocation2D:i	|BufferedPort<VectorOf<double>>|
+|/kinectSource/eyeGazeLocal:i	|BufferedPort<VectorOf<double>>|
+|/kinectSource/motions:i	|BufferedPort<VectorOf<int>>|
+|/kinectSource/frontColor:o	|BufferedPort<ImageOf<PixelRgb>>|
+|/kinectSource/frontDepth:o	|BufferedPort<ImageOf<PixelRgb>> |
+|/kinectSource/upColor:o	|BufferedPort<ImageOf<PixelRgb>> |
+|/kinectSource/upDepth:o	|BufferedPort<ImageOf<PixelRgb>>|
+|/kinectSource/armAngle:o	|BufferedPort<VectorOf<double>>  |
+|/kinectSource/bodyCenter:o	|BufferedPort<VectorOf<double>>|
+|/kinectSource/bodyJoints:o	|BufferedPort<VectorOf<double>>|
+|/kinectSource/objects:o	|BufferedPort<VectorOf<double>>|
+|/kinectSource/soundRelatedInformation:o	|BufferedPort<VectorOf<double>>|
+|/kinectSource/faceAndEyes3D:o	|BufferedPort<VectorOf<double>>|
+|/kinectSource/headposeAndGazeGlobal:o	|BufferedPort<VectorOf<double>>|
+|/kinectSource/motions:o	|BufferedPort<VectorOf<double>>|
+}}
+
+----
+
+h3. sensoryAnalysis
+
+Component functionality:
+{{collapse(View details...)
+|This component read data from usbCameraSelection and KinectSource, and then reorganizes the data format according to the definition of 25 perception primitives. It also encapsulates the internal outputs of usbCameraSelection and KinectSource into standard outputs according to the primitives defined in Section 3 of Deliverable D3.1 (System Architecture). |
+}}
+
+Planned date for integration into the release version: 09/05/2016 (core version); 31/03/2017 (extended version)
+
+Primitives implemented from Deliverable D3.1:
+{{collapse(View details...)
+|checkMutualGaze()|
+|getArmAngle ()|
+|getBody()|
+|getBodyPose()|
+|getEyeGaze()|
+|getEyes()|
+|getFaces()|
+|getGripLocation()|
+|getHands()|
+|getHead()|
+|getHeadGaze() v1|
+|getHeadGaze() v2|
+|getObjects() v1|
+|getObjects() v2|
+|getObjectTableDistance()|
+|getSoundDirection()|
+|identifyFace()|
+|identifyFaceExpression()|
+|identifyObject()|
+|identifyTrajectory()|
+|identifyVoice()|
+|recognizeSpeech()|
+|trackFace()|
+|trackHand()|
+|trackObject()|
+}}
+
+Ports used from the system architecture:
+{{collapse(View details...)
+|_.Port |_.Port Type|
+|/sensoryInterpretation/getGripLocation:i 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/getHeadGaze:i	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/getEyeGaze:i	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/getObjects:i	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/getObjectTableDistance:i	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/getSoundDirection:i	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/identifyFace:i	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/identifyFaceExpression:i	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/identifyObject:i	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/identifyTrajectory:i	|BufferedPort<VectorOf<int>>|
+|/sensoryInterpretation/trackFace:i	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/trackHand:i	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/trackObject:i	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/checkMutualGaze:o 	|BufferedPort<VectorOf<int>>|
+|/sensoryInterpretation/getArmAngle:o 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/getBody:o	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/getBodyPose:o 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/getEyeGaze:o 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/getEyes:o 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/getFaces:o 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/getGripLocation:o 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/getHands:o 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/getHead:o 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/getHeadGaze:o 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/getHeadGazePoint:o 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/getObjects:o 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/getObjectTableDistance:o 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/getSoundDirection:o 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/identifyFace:o 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/identifyFaceExpression:o 	|BufferedPort<VectorOf<int>>|
+|/sensoryInterpretation/identifyObject:o 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/identifyTrajectory:o 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/identifyVoice:o 	|BufferedPort<VectorOf<int>>|
+|/sensoryInterpretation/recognizeSpeech:o 	|BufferedPort<Bottle>|
+|/sensoryInterpretation/trackFace:o	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/trackObject:o 	|BufferedPort<VectorOf<double>> |
+}}
+
+Other ports used and the associated data protocol:
+{{collapse(View details...)
+|_.Port |_.Port Type|
+|/sensoryInterpretation/camID:i 	|BufferedPort<VectorOf<int>> |
+|/sensoryInterpretation/eyeLocation2D:i 	|BufferedPort<VectorOf<int>> |
+|/sensoryInterpretation/eyeGazeLocal:i 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/faceID:i 	|BufferedPort<VectorOf<int>>|
+|/sensoryInterpretation/faceExpression:i 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/armAngle:i 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/bodyCenter:i 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/bodyJoints:i 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/objects:i 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/soundRelatedInformation:i 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/faceAndEyes3D:i 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/headposeAndGazeGlobal:i 	|BufferedPort<VectorOf<double>>|
+|/sensoryInterpretation/motions:i 	|BufferedPort<VectorOf<double>>|
+}}
+
+----
+
+h2. childBehaviourClassification Subsystem
+
+----
+
+h3. mapFromPerceptsToBehaviour
+
+Component functionality:
+{{collapse(View details...)
+|This component provides classifiers to derive child behaviour of interest to subsequent parts of the system (as defined by the therapists) from the percepts provided by WP4. Functionality may initially be limited in accuracy and substantial improvements to the classifiers may take place following the initial submission for integration. This will in particular become necessary if/when improvements to prerequisite functionalities are implemented.|
+}}
+
+Planned date for integration into the release version: 30/06/2016 (core version); 30/07/2017 (extended version)
+
+Primitives implemented from Deliverable D3.1:
+{{collapse(View details...)
+|getChildBehaviour(<state, probability>)|
+}}
+
+Ports used from the system architecture:
+{{collapse(View details...)
+|_.Port |_.Port Type|
+|/mapFromPerceptsToBehaviour/checkMutualGaze:i |BufferedPort<VectorOf<int>>  |
+|/mapFromPerceptsToBehaviour/getArmAngle:i |BufferedPort<VectorOf<double>>  |
+|/mapFromPerceptsToBehaviourgetBody:i |BufferedPort<VectorOf<double>>  |
+|/mapFromPerceptsToBehaviour/getBodyPose:i |BufferedPort<VectorOf<double>>  |
+|/mapFromPerceptsToBehaviour/getEyeGaze:i |BufferedPort<VectorOf<double>>  |
+|/mapFromPerceptsToBehaviour/getEyes:i |BufferedPort<VectorOf<double>>  |
+|/mapFromPerceptsToBehaviour/getFaces:i |BufferedPort<VectorOf<double>>  |
+|/mapFromPerceptsToBehaviour/getGripLocation:i |BufferedPort<VectorOf<double>>  |
+|/mapFromPerceptsToBehaviour/getHands:i |BufferedPort<VectorOf<double>>  |
+|/mapFromPerceptsToBehaviour/getHead:i |BufferedPort<VectorOf<double>>  |
+|/mapFromPerceptsToBehaviour/getHeadGaze:i |BufferedPort<VectorOf<double>>  |
+|/mapFromPerceptsToBehaviour/getObjects:i |BufferedPort<VectorOf<double>>  |
+|/mapFromPerceptsToBehaviour/getObjectTableDistance:i |BufferedPort<VectorOf<double>>  |
+|/mapFromPerceptsToBehaviour/getSoundDirection:i |BufferedPort<VectorOf<double>>  |
+|/mapFromPerceptsToBehaviour/identifyFace:i |BufferedPort<VectorOf<double>>  |
+|/mapFromPerceptsToBehaviour/identifyFaceExpression:i |BufferedPort<VectorOf<int>>  |
+|/mapFromPerceptsToBehaviour/identifyObject:i |BufferedPort<VectorOf<double>>  |
+|/mapFromPerceptsToBehaviour/identifyTrajectory:i |BufferedPort<VectorOf<double>>  |
+|/mapFromPerceptsToBehaviour/identifyVoice:i |BufferedPort<VectorOf<int>>  |
+|/mapFromPerceptsToBehaviour/recognizeSpeech:i |BufferedPort<Bottle>  |
+|/mapFromPerceptsToBehaviour/trackFace:i |BufferedPort<VectorOf<double>>  |
+|/mapFromPerceptsToBehaviour/trackHand:i |BufferedPort<VectorOf<double>>  |
+|/mapFromPerceptsToBehaviour/trackObject:i |BufferedPort<VectorOf<double>>  |
+|/mapFromPerceptsToBehaviour/getInterventionStatus:i |BufferedPort<VectorOf<int>>  |
+|/mapFromPerceptsToBehaviour/getChildBehaviour:o |BufferedPort<VectorOf<double>>  |
+}}
+
+Other ports used and the associated data protocol: None
+
+----
+
+h3. assessChildEngagement
+
+Component functionality:
+{{collapse(View details...)
+|This component assesses the child's engagement based on the interaction history as provided by the previously discussed component. The DoW foresees that this component should be functional to the degree that it does not require major changes to its implementation, although performance improvements are allowed (and taken care of by a dedicated component described below). As such, it is expected that this component delivers full functionality at the time of submission.|
+}}
+
+Planned date for integration into the release version: 18/11/2016 (core version); 30/07/2017 (extended version)
+
+Primitives implemented from Deliverable D3.1:
+{{collapse(View details...)
+|getChildEngagement(engagement_flag)|
+}}
+
+Ports used from the system architecture:
+{{collapse(View details...)
+|_.Port |_.Port Type|
+|/assessChildEngagement/identifyFaceExpression:i | BufferedPort<VectorOf<int>> |
+|/assessChildEngagement/checkMutualGaze:i | BufferedPort<VectorOf<int>> |
+|/assessChildEngagement/getBody:i | BufferedPort<VectorOf<double>> |
+|/assessChildEngagement/engagementFlag:o | BufferedPort<VectorOf<double>> |
+}}
+
+Other ports used and the associated data protocol: None
+
+----
+
+h3. assessChildPerformance
+
+Component functionality:
+{{collapse(View details...)
+|This component assesses the child's performance based on the interaction history as provided by the previously discussed component. The DoW foresees that this component should be functional to the degree that it does not require major changes to its implementation, although performance improvements are allowed (and taken care of by a dedicated component described below). As such, it is expected that this component delivers full functionality at the time of submission.|
+}}
+
+Planned date for integration into the release version: 18/11/2016 (core version); 30/07/2017 (extended version) 
+
+Primitives implemented from Deliverable D3.1:
+{{collapse(View details...)
+|getChildPerformance(degree_of_performance)|
+}}
+
+Ports used from the system architecture:
+{{collapse(View details...)
+|_.Port |_.Port Type|
+|/assessChildPerformance/identifyVoice:i |BufferedPort<VectorOf<int>>  |
+|/assessChildPerformance/getEyeGaze:i |BufferedPort<VectorOf<double>>  |
+|/assessChildPerformance/getBodyPose:i |BufferedPort<VectorOf<double>>  |
+|/assessChildPerformance/identifyTrajectory:i |BufferedPort<VectorOf<double>>  |
+|/assessChildPerformance/getInterventionStatus:i |BufferedPort<VectorOf<int>>  |
+|/assessChildPerformance/interactionEvent:i |BufferedPort<VectorOf<int>>  |
+|/assessChildPerformance/getChildBehaviour:o |BufferedPort<VectorOf<double>>  |
+|/assessChildPerformance/identifyTrajectory:o |BufferedPort<VectorOf<int>>  |
+|/assessChildPerformance/getChildPerformance:o |BufferedPort<VectorOf<double>> |
+}}
+
+Other ports used and the associated data protocol: None
+
+----
+
+h2. cognitiveControl Subsystem
+
+----
+
+h3. selfMonitoringSubsystem
+
+Component functionality:
+{{collapse(View details...)
+|Monitors activity during the intervention and the intended behaviour of the robot. It checks ethical limitations. Communicates with the therapist through a GUI.|
+}}
+
+Planned date for integration into the release version: 18/11/2016 (core version); 31/01/2018 (extended version)
+
+Primitives implemented from Deliverable D3.1: None.
+
+Ports used from the system architecture:
+{{collapse(View details...)
+|_.Port |_.Port Type|
+|/selfMonitoringSubsystem/getChildBehaviour:i |BufferedPort<VectorOf<double>>  |
+|/selfMonitoringSubsystem/getChildPerformance:i  |BufferedPort<VectorOf<double>> |
+|/selfMonitoringSubsystem/engagementFlag:i	|BufferedPort<VectorOf<double>>|
+}}
+
+Other ports used and the associated data protocol:
+{{collapse(View details...)
+|_.Port |_.Port Type|
+|/selfMonitoringSubsystem/actionFeedback:i	|BufferedPort<Bottle>|
+|/selfMonitoringSubsystem/getInterruption:i	|BufferedPort<VectorOf<int>>|
+|/selfMonitoringSubsystem/getInterventionStatus:i	|BufferedPort<VectorOf<int>>|
+|/selfMonitoringSubsystem/deliberativeFeedback:i	|BufferedPort<Bottle>|
+|/selfMonitoringSubsystem/sensorySummary:i	|BufferedPort<Bottle>|
+|/selfMonitoringSubsystem/suggestedAction:i	|BufferedPort<Bottle>|
+|/selfMonitoringSubsystem/updatedDelib:i	|BufferedPort<Bottle>|
+|/selfMonitoringSubsystem/selectedBySupervisor:i	|BufferedPort<Bottle>|
+|/selfMonitoringSubsystem/therapistCommand:i	|BufferedPort<Bottle>|
+|/selfMonitoringSubsystem/userData:i	 |BufferedPort<Bottle>|
+|/selfMonitoringSubsystem/affectiveState:o	|BufferedPort<Bottle>|
+|/selfMonitoringSubsystem/attentionSwitchOff:o	|BufferedPort<VectorOf<int>>|
+|/selfMonitoringSubsystem/reactionSwitchOff:o	|BufferedPort<VectorOf<int>>|
+|/selfMonitoringSubsystem/therapistGazeCommand:o	|BufferedPort<VectorOf<double>>|
+|/selfMonitoringSubsystem/disableRobot:o	|BufferedPort<VectorOf<int>>|
+|/selfMonitoringSubsystem/enableRobot:o	|BufferedPort<VectorOf<int>>|
+|/selfMonitoringSubsystem/grip:o	|BufferedPort<VectorOf<int>>|
+|/selfMonitoringSubsystem/moveHand:o	|BufferedPort<VectorOf<double>>|
+|/selfMonitoringSubsystem/moveHead:o	|BufferedPort<VectorOf<double>>|
+|/selfMonitoringSubsystem/moveSequence:o	|BufferedPort<VectorOf<int>>|
+|/selfMonitoringSubsystem/moveTorso:o	|BufferedPort<VectorOf<double>>|
+|/selfMonitoringSubsystem/pointing:o	|BufferedPort<VectorOf<float>>|
+|/selfMonitoringSubsystem/release:o	|BufferedPort<VectorOf<int>>|
+|/selfMonitoringSubsystem/say:o	|BufferedPort<Bottle>|
+|/selfMonitoringSubsystem/selectedAction:o	|BufferedPort<Bottle>|
+|/selfMonitoringSubsystem/userDelib:o	|BufferedPort<Bottle>|
+|/selfMonitoringSubsystem/proposedToSupervisor:o	|BufferedPort<Bottle>|
+|/selfMonitoringSubsystem/smsSummary:o	|BufferedPort<Bottle>|
+|/selfMonitoringSubsystem/userPref:o	|BufferedPort<Bottle>|
+|/selfMonitoringSubsystem/startStop:o	|BufferedPort<Bottle>|
+|/selfMonitoringSubsystem/updatedData:o	|BufferedPort<Bottle>|
+}}
+
+----
+
+h3. attentionReactionSubsystem
+
+Component functionality:
+{{collapse(View details...)
+|Given inputs from sensoryInterpretation component and other cognitive controller subsystems, it outputs attention data for the Actuation subsystem (where the moveHead( ) primitive is implemented). Additionally, it ensures that the robot can handle the real time challenges of its environment appropriately taking care of small motions, appropriate eye blinking, whole body motion during gesturing and head motion, recovering from falls, and appropriately reacting to affective displays by young users.|
+}}
+
+Planned date for integration into the release version: 31/03/2016 (extended version only); 31/07/2016 (slippage)
+
+Primitives implemented from Deliverable D3.1: None
+
+Ports used from the system architecture:
+{{collapse(View details...)
+|_.Port |_.Port Type|
+|/attentionReactionSubsystem/checkMutualGaze:i	|BufferedPort<VectorOf<int>>|
+|/attentionReactionSubsystem/getFaces:i	|BufferedPort<VectorOf<double>>|
+|/attentionReactionSubsystem/getSoundDirection:i	|BufferedPort<VectorOf<double>>|
+|/attentionReactionSubsystem/identifyFaceExpression:i	|BufferedPort<VectorOf<int>>|
+|/attentionReactionSubsystem/recognizeSpeech:i	|BufferedPort<Bottle>|
+|/attentionReactionSubsystem/moveHead:o	|BufferedPort<VectorOf<double>>|
+}}
+
+
+Other ports used and the associated data protocol: 
+{{collapse(View details...)
+|_.Port |_.Port Type|
+|/attentionReactionSubsystem/actionFeedback:i	|BufferedPort<Bottle>|
+|/attentionReactionSubsystem/attentionBias:i	|BufferedPort<Bottle>|
+|/attentionReactionSubsystem/affectiveState:i	|BufferedPort<Bottle>|
+|/attentionReactionSubsystem/robotSensors:i	|BufferedPort<Bottle>|
+|/attentionReactionSubsystem/attentionSwitchOff:i	|BufferedPort<VectorOf<int>>|
+|/attentionReactionSubsystem/reactionSwitchOff:i	|BufferedPort<VectorOf<int>>|
+|/attentionReactionSubsystem/therapistGazeCommand:i	|BufferedPort<VectorOf<double>>|
+|/attentionReactionSubsystem/elicitedAttention:o	|BufferedPort<VectorOf<double>>|
+|/attentionReactionSubsystem/eyeBlinking:o	 |BufferedPort<Bottle>|
+|/attentionReactionSubsystem/fallingReaction:o	|BufferedPort<VectorOf<int>>|
+|/attentionReactionSubsystem/fallingReactionSpeech:o	|BufferedPort<VectorOf<int>>|
+|/attentionReactionSubsystem/socialFacialExpression:o	|BufferedPort<VectorOf<int>>|
+|/attentionReactionSubsystem/socialReaction:o	|BufferedPort<VectorOf<int>>|
+|/attentionReactionSubsystem/socialReactionSpeech:o	|BufferedPort<VectorOf<int>>|
+|/attentionReactionSubsystem/fallingInterruption:o	|BufferedPort<VectorOf<int>>|
+}}
+
+----
+
+h3. scriptManager
+
+Component functionality:
+{{collapse(View details...)
+|Contains and manages the logic for stepping through the scripts as defined in D1.1 |
+}}
+
+Planned date for integration into the release version: 18/11/2016 (core version); 31/01/2018 (extended version)
+
+Primitives implemented from Deliverable D3.1: None.
+
+Ports used from the system architecture: None
+
+Other ports used and the associated data protocol: None
+{{collapse(View details...)
+|_.Port |_.Port Type|
+|/scriptManager/commandSuccess:i  |BufferedPort<Bottle>  |
+|/scriptManager/startStop:i  |BufferedPort<Bottle>  |
+|/scriptManager/interventionCommand:o  |BufferedPort<VectorOf<int>>  |
+}}
+
+----
+
+h3. deliberativeSubsystem
+
+Component functionality:
+{{collapse(View details...)
+|Takes input from the environment (including sensory information, and the therapist via the GUI) and uses the script manager to propose a robot action to the self-monitoring subsystem (which in turn passes this via the therapist using the GUI when using SPARC). |
+}}
+
+Planned date for integration into the release version: 18/11/2016 (core version); 31/01/2018 (extended version)
+
+Primitives implemented from Deliverable D3.1:
+{{collapse(View details...)
+|getInterventionStatus(interventionDescriptor, stateDescriptor, cognitiveModeDescriptor) |
+}}
+
+Ports used from the system architecture:
+{{collapse(View details...)
+|_.Port |_.Port Type|
+|/deliberativeSubsystem/getChildBehaviour:i | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/getChildPerformance:i | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/checkMutualGaze:i | BufferedPort<VectorOf<int>> |
+|/deliberativeSubsystem/getArmAngle:i | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/getBody:i | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/getBodyPose:i | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/getEyeGaze:i | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/getEyes:i | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/getFaces:i | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/getGripLocation:i | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/getHands:i | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/getHead:i | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/getHeadGaze:i | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/getObjects:i | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/getObjectTableDistance:i | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/getSoundDirection:i | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/identifyFace:i | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/identifyFaceExpression:i | BufferedPort<VectorOf<int>> |
+|/deliberativeSubsystem/identifyObject:i | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/identifyTrajectory:i | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/identifyVoice:i | BufferedPort<VectorOf<int>> |
+|/deliberativeSubsystem/recognizeSpeech:i | BufferedPort<Bottle> |
+|/deliberativeSubsystem/trackFace:i | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/trackObject:i | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/getEyeGaze:o | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/getGripLocation:o | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/getHeadGaze:o | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/getObjects:o | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/getObjectTableDistance:o | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/getSoundDirection:o | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/identifyFace:o | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/identifyFaceExpression:o | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/identifyObject:o | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/identifyTrajectory:o | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/trackFace:o | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/trackHand:o | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/trackObject:o | BufferedPort<VectorOf<double>> |
+|/deliberativeSubsystem/interactionEvent:o | BufferedPort<VectorOf<int>> |
+|/deliberativeSubsystem/getInterventionStatus:o | BufferedPort<VectorOf<double>> |
+}}
+
+Other ports used and the associated data protocol:
+{{collapse(View details...)
+|_.Port |_.Port Type|
+|/deliberativeSubsystem/actionFeedback:i |BufferedPort<Bottle>|
+|/deliberativeSubsystem/interventionCommand:i	|BufferedPort<VectorOf<int>>|
+|/deliberativeSubsystem/selectedAction:i	|BufferedPort<Bottle>|
+|/deliberativeSubsystem/userDelib:i	|BufferedPort<Bottle>|
+|/deliberativeSubsystem/sandtrayEvent:i	|BufferedPort<Bottle>|
+|/deliberativeSubsystem/sandtrayReturn:i	|BufferedPort<Bottle>|
+|/deliberativeSubsystem/attentionBias:o	|BufferedPort<Bottle>|
+|/deliberativeSubsystem/commandSuccess:o	|BufferedPort<Bottle>|
+|/deliberativeSubsystem/startStop:o	|BufferedPort<Bottle>|
+|/deliberativeSubsystem/deliberativeFeedback:o	|BufferedPort<Bottle>|
+|/deliberativeSubsystem/sandtrayCommand:o	|BufferedPort<Bottle>|
+|/deliberativeSubsystem/sandtrayInfo:o	|BufferedPort<Bottle>|
+|/deliberativeSubsystem/sensorySummary:o	|BufferedPort<Bottle>|
+|/deliberativeSubsystem/suggestedAction:o	|BufferedPort<Bottle>|
+|/deliberativeSubsystem/updatedDelib:o	|BufferedPort<Bottle>|
+}}
+
+----
+
+h3. userModel
+
+Component functionality:
+{{collapse(View details...)
+|Loads and updates the user model file for each child |
+}}
+
+Planned date for integration into the release version: 18/11/2016 (core version); 31/01/2018 (extended version)
+
+Primitives implemented from Deliverable D3.1: None
+
+Ports used from the system architecture: None
+
+Other ports used and the associated data protocol:
+{{collapse(View details...)
+|_.Port |_.Port Type|
+|/userModel/userID:i	|BufferedPort<VectorOf<int>>|
+|/userModel/updatedData:i	|BufferedPort<Bottle>|
+|/userModel/userData:o	|BufferedPort<Bottle>|
+}}
+
+----
+
+h3. systemGUI
+
+Component functionality:
+{{collapse(View details...)
+|Wizard GUI for the therapist to control the intervention and the robot |
+}}
+
+Planned date for integration into the release version: 18/11/2016 (core version); 31/01/2018 (extended version)
+
+Primitives implemented from Deliverable D3.1: None
+
+Ports used from the system architecture:
+{{collapse(View details...)
+|_.Port |_.Port Type|
+|/systemGUI/getChildBehaviour:i	|BufferedPort<VectorOf<double>>|
+|/systemGUI/getChildPerformance:i	|BufferedPort<VectorOf<double>>|
+|/systemGUI/getInterventionStatus:i	|BufferedPort<VectorOf<int>>|
+}}
+
+Other ports used and the associated data protocol:
+{{collapse(View details...)
+|_.Port |_.Port Type|
+|/systemGUI/actionFeedback:i	|BufferedPort<Bottle>|
+|/systemGUI/proposedToSupervisor:i |BufferedPort<Bottle>|
+|/systemGUI/sandtrayInfo:i	|BufferedPort<Bottle>|
+|/systemGUI/smsSummary:i	|BufferedPort<Bottle>|
+|/systemGUI/userPref:i	|BufferedPort<Bottle>|
+|/systemGUI/selectedBySupervisor:o |BufferedPort<Bottle>|
+|/systemGUI/therapistCommand:o	|BufferedPort<Bottle>|
+|/systemGUI/userID:o	|BufferedPort<VectorOf<int>>|
+|/systemGUI/sandtraySupervisor:o	|BufferedPort<Bottle>|
+|/systemGUI/guiSupervisor:o	|BufferedPort<Bottle>|
+}}
+
+----
+
+h3. actuationSubsystem
+
+Component functionality: 
+{{collapse(View details...)
+|Receives inputs from other subsystems and produces outputs to the robot interface. It combines actions from the subsystems and sends the next action to perform by the robot. |
+}}
+
+Planned date for integration into the release version: 18/11/2016 (core version); 31/01/2018 (extended version)
+
+Primitives implemented from Deliverable D3.1: None
+
+Ports used from the system architecture: None
+
+Other ports used and the associated data protocol:
+{{collapse(View details...)
+|_.Port |_.Port Type|
+|/actuationSubsystem/eyeBlinking:i	|BufferedPort<Bottle>|
+|/actuationSubsystem/fallingReaction:i	|BufferedPort<VectorOf<int>>|
+|/actuationSubsystem/fallingReactionSpeech:i	|BufferedPort<VectorOf<int>>|
+|/actuationSubsystem/socialFacialExpression:i	|BufferedPort<VectorOf<int>>|
+|/actuationSubsystem/socialReaction:i	|BufferedPort<VectorOf<int>>|
+|/actuationSubsystem/socialReactionSpeech:i	|BufferedPort<VectorOf<int>>|
+|/actuationSubsystem/robotMotorFeedback:i	|BufferedPort<Bottle>|
+|/actuationSubsystem/sandtraySupervisor:i	|BufferedPort<Bottle>|
+|/actuationSubsystem/sandtrayReturn:i	|BufferedPort<Bottle>|
+|/actuationSubsystem/sensorFeedback:i	|BufferedPort<Bottle>|
+|/actuationSubsystem/guiSupervisor:i	|BufferedPort<Bottle>|
+|/actuationSubsystem/moveHead:i |BufferedPort<VectorOf<double>>|
+|/actuationSubsystem/disableRobot:o	|BufferedPort<VectorOf<int>>|
+|/actuationSubsystem/enableRobot:o	|BufferedPort<VectorOf<int>>|
+|/actuationSubsystem/grip:o	|BufferedPort<VectorOf<int>>|
+|/actuationSubsystem/moveHand:o	|BufferedPort<VectorOf<double>>|
+|/actuationSubsystem/moveHead:o	|BufferedPort<VectorOf<double>>|
+|/actuationSubsystem/moveSequence:o	|BufferedPort<VectorOf<int>>|
+|/actuationSubsystem/moveTorso:o	|BufferedPort<VectorOf<double>>|
+|/actuationSubsystem/pointAt:o	|BufferedPort<VectorOf<float>>|
+|/actuationSubsystem/release:o	|BufferedPort<VectorOf<int>>|
+|/actuationSubsystem/say:o	|BufferedPort<Bottle>|
+|/actuationSubsystem/sandtrayCommand:o	|BufferedPort<Bottle>|
+|/actuationSubsystem/actionFeedback:o	|BufferedPort<Bottle>|
+}}
+
+----
+
+h3. naoInterface
+
+Component functionality:
+{{collapse(View details...)
+|Translates action primitives into robot-specific commands |
+}}
+
+Planned date for integration into the release version: 18/11/2016 (extended version only)
+
+Primitives implemented from Deliverable D3.1:
+{{collapse(View details...)
+|grip() |
+|moveHand(handDescriptor, x, y, z, roll)|
+|moveHead (x, y, z)|
+|moveSequence(sequenceDescriptor)|
+|moveTorso (x, y, z)|
+|release()|
+|say(text, tone)|
+|enableRobot()|
+|disableRobot()| 
+}}
+
+Ports used from the system architecture:
+{{collapse(View details...)
+|_.Port |_.Port Type|
+|/naoInterface/disableRobot:i	|BufferedPort<VectorOf<int>>|
+|/naoInterface/enableRobot:i	|BufferedPort<VectorOf<int>>|
+|/naoInterface/grip:i	|BufferedPort<VectorOf<int>>|
+|/naoInterface/moveHand:i	|BufferedPort<VectorOf<double>>|
+|/naoInterface/moveTorso:i	|BufferedPort<VectorOf<double>>|
+|/naoInterface/release:i	|BufferedPort<VectorOf<int>>|
+|/naoInterface/say:i	|BufferedPort<Bottle>|
+|/naoInterface/moveSequence:i	|BufferedPort<VectorOf<int>>|
+|/naoInterface/moveHead:i	|BufferedPort<VectorOf<double>>|
+}}
+
+Other ports used and the associated data protocol:
+{{collapse(View details...)
+|/naoInterface/pointAt:i	|BufferedPort<VectorOf<float>>|
+|/naoInterface/robotMotorFeedback:o	 |BufferedPort<Bottle>|
+|/naoInterface/sensorFeedback:o	 |BufferedPort<Bottle>|
+}}
+
+----
+
+h3. proboInterface
+
+Component functionality:
+{{collapse(View details...)
+|Translates action primitives into robot-specific commands |
+}}
+
+Planned date for integration into the release version: Not required for 2016/17 experiment
+
+Primitives implemented from Deliverable D3.1: None 
+
+Ports used from the system architecture: None
+
+Other ports used and the associated data protocol: None
+{{collapse(View details...)
+|_.Port |_.Port Type|
+|/proboInterface/disableRobot:i	|BufferedPort<VectorOf<int>>|
+|/proboInterface/enableRobot:i	|BufferedPort<VectorOf<int>>|
+|/proboInterface/grip:i	|BufferedPort<VectorOf<int>>|
+|/proboInterface/moveHand:i	|BufferedPort<VectorOf<double>>|
+|/proboInterface/moveHead:i	|BufferedPort<VectorOf<double>>|
+|/proboInterface/moveSequence:i	|BufferedPort<VectorOf<int>>|
+|/proboInterface/moveTorso:i	|BufferedPort<VectorOf<double>>|
+|/proboInterface/pointAt:i	|BufferedPort<VectorOf<float>>|
+|/proboInterface/release:i	|BufferedPort<VectorOf<int>>|
+|/proboInterface/say:i	|BufferedPort<Bottle>|
+|/proboInterface/robotMotorFeedback:o	|BufferedPort<Bottle>|
+}}
+
+----
+
+h3. sandtrayServer
+
+Component functionality:
+{{collapse(View details...)
+|Performs communication between YARP system and sandtray (non-YARP) application. |
+}}
+
+Planned date for integration into the release version: 18/11/2016 (extended version only)
+
+Primitives implemented from Deliverable D3.1: None 
+
+Ports used from the system architecture: None
+
+Other ports used and the associated data protocol:
+{{collapse(View details...)
+|_.Port |_.Port Type|
+|/sandtrayServer/sandtrayCommand:i	|BufferedPort<Bottle>|
+|/sandtrayServer/sandtrayReturn:o	|BufferedPort<Bottle>|
+}}
+
+----
+
+h3. sandtrayEvent
+
+Component functionality:
+{{collapse(View details...)
+|Performs communication between YARP system and sandtray (non-YARP) application. |
+}}
+
+Planned date for integration into the release version: 18/11/2016 (extended version only)
+
+Primitives implemented from Deliverable D3.1: None 
+
+Ports used from the system architecture: None
+
+Other ports used and the associated data protocol:
+{{collapse(View details...)
+|_.Port |_.Port Type|
+|/sandtrayEvent/sandtrayEvent:o	|BufferedPort<Bottle>|
+}}
+
+----
+
+h2. Rollout Schedule
+
+|_. Component |_. Submission Date  
+                              Core Version         |_. Submission Date 
+                                                                Extended Version            |
+|\3=. sensoryInterpretation                                                              |
+|usbCameraSource                         |=. 09/05/2016 |=. 31/03/2017 |
+|usbCameraSelection                     |=. 09/05/2016 |=. 31/03/2017 |
+|kinectSource                                 |=. 09/05/2016 |=. 31/03/2017 |
+|sensoryAnalysis                             |=. 09/05/2016 |=. 31/03/2017 |
+|\3=. childBehaviourClassification                                                   |
+|mapFromPerceptsToBehaviour     |=. 30/06/2016 |=. 30/07/2017 |
+|assessChildEngagement               |=. 18/11/2016 |=. 30/07/2017 |
+|assessChildPerformance               |=. 18/11/2016 |=. 30/07/2017 |
+|\3=.  cognitiveControl Subsystem                                             |
+|selfMonitoringSubsystem             |=. 18/11/2016   |=. 31/01/2018 |
+|attentionReactionSubsystem        |                        |=. 31/03/2016 |
+| ARS  (slippage)|                        |=. 31/07/2016 |
+|scriptManager                               |=. 18/11/2016 |=. 31/01/2018 |
+|deliberativeSubsystem                  |=. 18/11/2016 |=. 31/01/2018 |
+|userModel                                     |=. 18/11/2016 |=. 31/01/2018 |
+|GUI                                                |=. 18/11/2016 |=. 31/01/2018 |
+|actuationSubsystem                      |=. 18/11/2016 |=. 31/01/2018 |
+|naoInterface                                   |                        |=. 18/11/2016|
+|proboInterface                               |                        |N/A|
+|sandtrayServer                        |                        |=. 18/11/2016|
+|sandtrayEvent                        |                        |=. 18/11/2016|
+
+----
+
+h2. Primitive Value Definitions
+
+h3. cognitiveControl Subsystem
+
+*getInterventionStatus(VectorOf<int>)* (Agreed in principle with WP5 (ST). The complete set of new definitions are required to complete the script_id parameter. The structure may need to change if there are any situations in which we can expect two behaviours in the same script step; this is not the case in D1.1.).
+{{collapse(View details...)
+getInterventionStatus(script_id, script_step, expected_behaviour_id, expected_behaviour_parameter, expected_behaviour_time_window, on_script, script_type_id)
+
+|_.Index |_.Description |_.Possible Values |_.Value Translation|
+|0	|script_id 								|0 	|between scripts/script not started	|
+|	| 										|1 	|joint attention 1 			|
+|	| 										|2 	|joint attention 2			|
+|	| 										|3 	|joint attention 3 			|
+|	| 										|... 	|more tbc 				|
+|1  	|script_step								|>=0 |script step indicator		|
+|2 	|expected_behaviour_id					|0	|no child behaviour expected for script step	|
+|	|										|1 	|child perform good sandtray move 	|
+|	|										|2 	|child touch sandtray image 		|
+|	|										|3 	|child does not touch sandtray 		|
+|	|										|4 	|child touch robot-owned sandtray image	|
+|	|										|5 	|look right 				|
+|	|										|6 	|look left 				|
+|	|										|7 	|point left 				|
+|	|										|8 	|point right 				|
+|	|										|9 	|no movement 			|
+|	|										|10 	|child speaks 			|
+|	|										|11 	|hand wave				|
+|	|										|12 	|hands covering eyes		|
+|	|										|13 	|hands on head 			|
+|	|										|14 	|fly 						|
+|	|										|15 	|drive car 				|
+|	|										|16 	|drink/smell				|
+|	|										|17 	|new complex traj 1 		|
+|	|										|18 	|new complex traj 2 		|
+|	|										|19 	|new complex traj 3 		|
+|	|										|20 	|new complex traj 4 		|
+|	|										|21 	|Knocking 		                |
+|3 	|expected_behaviour_parameter			|-1 	|no parameter 			|
+|	|										|>=0 |sandtray image id 		|
+|4 	|expected_behaviour_time_window	|>=0 |time in ms for behaviour to occur within (-1 means infinity) |
+|5 	|on_script								|0 	|off script 				|
+|	|										|1	|on script 				|
+|6 	|script_type_id							|0 	|turn taking 				|
+|	|										|1	|imitation				|
+|	|										|2	|joint attention 				|
+|	|										|3	|pattern			|
+|	|										|4	|sharing information 				|
+}}
+
+*interactionEvent(VectorOf<int>)* (Agreed in principle with WP5 (ST). The primary intention of this primitive is to transmit relevant sandtray events for calculation of child performance from WP6 to WP5, however it has designed to be flexible for other purposes if required at a later date).
+{{collapse(View details...)
+interactionEvent(type_of_event_id, event_parameter)
+
+|_.Index |_.Description |_.Possible Values |_.Value Translation|
+|0	|type_of_event_id 		|0 	 |good sandtray move		|
+|	| 						|1 	 |bad sandtray move 		|
+|	| 						|2 	 |touch on sandtray image	|
+|	| 						|3 	 |touch off sandtray image	|
+|	| 						|4	 |child touch robot-owned sandtray image	|
+|1 	|event_parameter		|-1 	 |no parameter 			|
+|	|						|>=0 |sandtray image id 		|
+}}
+
+*fallingInterruption(VectorOf<int>)* (This primitive aims at notifying the Self Monitoring system that a fall has happened or that the robot has already recovered from a fall, in order to interrupt any running behavior or allow any new behaviors to be actuated).
+{{collapse(View details...)
+fallingInterruption(event_parameter)
+
+|_.Index |_.Description |_.Possible Values |_.Value Translation|
+|0 	|event_parameter		|0 	 |restore intervention	        |
+|	|					|1      |interrupt intervention		|
+}}
+
+*eyeBlinking(Bottle)* (This primitive sends blinking behavior to the Actuation system. It sends a Bottle containing three parameters: single/double/triple, full/half and duration ).
+{{collapse(View details...)
+eyeBlinking(blinking_behavior)
+}}
+
+
+*fallingReaction(VectorOf<int>)* (This primitive indicates the Actuation system whether to trigger the damageAvoidance behavior or the gettintUp behavior after a fall).
+{{collapse(View details...)
+fallingReaction(event_parameter)
+
+|_.Index |_.Description |_.Possible Values |_.Value Translation|
+|0 	|event_parameter		|1 	 |damageAvoidance behavior	        |
+|	|					|2      |gettingUp behavior		                |
+}}
+
+*fallingReactionSpeech(VectorOf<int>)* (This primitive sends a signal to the Actuation system when a fall has occurred so the robot will apologize).
+{{collapse(View details...)
+fallingReactionSpeech(event_parameter)
+
+|_.Index |_.Description |_.Possible Values |_.Value Translation|
+|0 	|event_parameter		|0 	 |no text is sent	        |
+|	|					|1      |text is sent                   |
+}}
+
+*socialFacialExpression(VectorOf<int>)* (This primitive sends which facial expression should be performed by the Actuation system).
+{{collapse(View details...)
+socialFacialExpression(face_expression)
+
+|_.Index |_.Description |_.Possible Values |_.Value Translation|
+|0 	|face_expression                 |0 	 |neutral face 	        |
+|	|   					|1      |happy face                  |
+|	|					|2      |sad face                       |
+|	|					|3      |angry face                   |
+|	|					|4      |fear face                      |
+}}
+
+*socialReactionSpeech(VectorOf<int>)* (This primitive sends a signal to the Actuation system to indicate whether or not the social speech should be affective).
+{{collapse(View details...)
+socialReactionSpeech(event_parameter)
+
+|_.Index |_.Description |_.Possible Values |_.Value Translation|
+|0 	|event_parameter		|-1 	 |no affective speech	        |
+|	|						|1      |affective speech                 |
+}}
+
+*socialReaction(VectorOf<int>)* (This primitive sends the social reaction to the Actuation system. Such reaction might be the activation of micromotions behavior or a conversational gesture).
+{{collapse(View details...)
+socialReaction(event_parameter)
+
+|_.Index |_.Description |_.Possible Values |_.Value Translation|
+|0 	|event_parameter		|0 	 |micromotions	        |
+|	|						|1      |gesture #1                   |
+|	|						|2      |gesture #2                   |
+|	|						|3      |gesture #3                   |
+|	|						|4      |gesture #4                   |
+|	|						|5      |gesture #5                   |
+|	|						|6      |gesture #6                   |
+}}
+---

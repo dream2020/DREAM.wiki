@@ -1,0 +1,7 @@
+This guide describes how to setup the hardware for the DREAM system. 
+
+h2. USB camera setup
+
+Download, unzip and install the "usb camera drivers":http://www.dream2020.eu/downloads/dependencies/usbcam_2.8.5_tis.zip. Note that you must have the cameras available to complete installation.  
+
+To test cameras, you may download and install "IC Capture":http://www.dream2020.eu/downloads/dependencies/setup_iccapture_2.4.612.2455.en_US.exe. 

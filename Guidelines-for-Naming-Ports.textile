@@ -1,0 +1,37 @@
+In DREAM, we adopt a convention for naming ports to avoid name pollution but still provide unique port names that as short as possible.
+
+The standard format is  
+
+<pre><code>/<component_name>/<port_name>:<i|o></code></pre>
+
+The subsystem names will only be used for logical grouping of components, not for physical naming and organization in directories.
+
+The <component_name> part of the port names will be derived from the 17 components in the system architecture.
+
+The <port_name> part of the port names often reflects the software primitives defined in the system architecture.   
+
+Since ports are used to connect two components, there will always be at least two ports with the same <port_name>, one for the producer and one for the consumer of data on the connector.  
+* The producer writes to the port and so its port has an <:o> appended.  
+* The consumer reads from the port and so has an <:i> appended.
+
+For example, the getEyes(eyeL_x, y, z, eyeR_x, y, z) primitive is implemented in the sensoryAnalysis component and the information it produces is read, for instance, by the mapFromPerceptsToBehaviour component.   Consequently, the sensoryAnalysis component implements this port
+
+<pre><code>/sensoryAnalysis/getEyes:o</code></pre>
+
+and the mapFromPerceptsToBehaviour component implements this port
+
+<pre><code>/mapFromPerceptsToBehaviour/getEyes:i</code></pre>
+
+However, some primitives read parameter values before producing data.  In this case, the component implementing the primitive has both an <:i> port and a <:o> port: the <:i> port is used to read the parameter values and the <:o> is used to write out the data produced by the primitive.  Similarly, the component that consumes the data also has an <:i> port and a <:o> port: the <:o> port is used to write out the parameter values and the <:i> is used to read the data produced by the primitive.
+
+For example, the getEyeGaze(eye, x, y, z) primitive is implemented in the sensoryAnalysis component and the information it produces is read, for instance, by the mapFromPerceptsToBehaviour component.  It reads the <eye> parameter and writes the <x, y, z> data. Consequently, the sensoryAnalysis component implements these two ports
+
+<pre><code>/sensoryAnalysis/getEyeGaze:i     // read the <eye> parameter
+/sensoryAnalysis/getEyeGaze:o    // write the <x, y, z> data</code></pre>
+
+and the mapFromPerceptsToBehaviour component implements these two ports
+
+<pre><code>/mapFromPerceptsToBehaviour/getEyeGaze:o     // write the <eye> parameter
+/mapFromPerceptsToBehaviour/getEyeGaze:i      // read the <x, y, z> data</code></pre>
+
+

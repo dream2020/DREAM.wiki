@@ -1,0 +1,30 @@
+As noted in the [[Mandatory Standards for File Organization]],  the implementation of a typical DREAM component comprises four files. These are the interface file and three implementation files:
+
+* The interface file is a header file, e.g. *protoComponent.h*, with the class declarations, method prototype declarations, and function prototype declarations, but no method or function implementations.  It also contains the Doxygen documentation comments explaining the purpose and usage of the component (see [[Mandatory Standards for Internal Documentation]]).
+
+* The implementation files contains the source code for the implementation of each class method (C++) or the source code of each function (C).   For convenience, the implementation is separated in three files:
+# The first source code file — e.g. *protoComponentMain.cpp* — contains the *main()*  function that instantiates the module object and calls the *runModule* method to effect the configuration, coordination, computation, and communication for that component.
+# The second source code file — e.g. *protoComponentConfiguration.cpp* — contains the code that handles the component’s configuration and coordination functionality.
+# The third source code file — e.g. *protoComponentComputation.cpp* — contains the code that handles the component’s computation and communication functionality.
+
+Therefore,  the four *protoComponent* files are:
+
+<pre>
+ protoComponent.h 
+ protoComponentMain.cpp
+ protoComponentConfiguration.cpp 
+ protoComponentComputation.cpp
+</pre>
+
+and the four *protoComponentGUI* files are:
+
+<pre>
+ protoComponentGUI.h 
+ protoComponentGUIMain.cpp
+ protoComponentGUIConfiguration.cpp 
+ protoComponentGUIComputation.cpp
+</pre>
+
+All of these files should be placed in the *src* directory.
+
+Note that in a Component-Based Software Engineering (CBSE) project, such as DREAM, the source code application file is replaced by the application script file or application XML file that runs the various components and connects them together in a working system (see [[Test Applications|Software Development Guide#test applications]]).

@@ -1,0 +1,118 @@
+The easiest way to set up a folder in the working directory associated with your organization is to copy the example in the *C:\DREAM\working\HIS* working directory.
+
+Let's assume you are partner named *ABCD* and you want to create a new project *projectxyz* with one component *myComponent*.  You should substitute your own partner name, project name, and component name when following these instructions.
+
+h2. Step 1: Copy a working example of a project in the working directory
+
+* Copy *C:\DREAM\working\HIS\attention* to *C:\DREAM\working\ABCD\attention*
+* Rename it *C:\DREAM\working\ABCD\projectxyz*.
+
+h2. Step 2: Customize the CMake files
+
+In the *DREAM\working\ABCD\projectxyz* directory do the following.
+
+* Rename *attentionConfig.cmake* to *projectxyzConfig.cmake*
+* Edit *CMakeLists.txt* and do a global *%{color:red}case sensitive%* replace  of *attention* with *projectxyz*
+* Edit *CMakeLists.txt* and do a global *%{color:red}case sensitive%* replace  of *ATTENTION* with *PROJECTXYZ*
+* Edit *projectxyzConfig.cmake* and do a global *%{color:red}case sensitive%* replace  of *ATTENTION* with *PROJECTXYZ*
+* Delete all files in the  *C:\DREAM\working\ABCD\projectxyz\build* directory
+* Delete all files in the  *C:\DREAM\working\ABCD\projectxyz\bin* directory
+
+In *C:\DREAM\working\ABCD\projectxyz\components* directory do the following.
+
+* Edit the *CMakeLists.txt* file and replace *selectiveTuning* with *myComponent*.  Delete all the other lines in the file.  The file should contain just *ADD_SUBDIRECTORY(myComponent)*
+* Delete the *fourierVision*, *laplacianOfGaussian*, and  *selectiveTuning*  directories.
+
+h2. Step 3: Copy the protoComponent example from the release directory
+
+Copy the *C:/DREAM/release/components/protoComponent* directory to *C:\DREAM\working\ABCD\projectxyz\components* 
+
+Rename  the *C:\DREAM\working\ABCD\projectxyz\components\protoComponent* directory to *C:\DREAM\working\ABCD\projectxyz\components\myComponent*
+
+h2. Step 4: Customize the CMake files
+
+In the *C:\DREAM\working\ABCD\projectxyz\components\myComponent* directory do the following.
+
+* Edit the  *CMakeLists.txt* file and do a global replace of  *protoComponent* with *myComponent*.
+
+h2. Step 5: Edit the source files to reflect the new component name
+
+In the *C:\DREAM\working\ABCD\projectxyz\components\myComponent\src* directory do the following.
+
+* Rename *protoComponent.h* to *myComponent.h*.
+* Rename *protoComponentConfiguration.cpp* to *myComponentConfiguration.cpp*.
+* Rename *protoComponentComputation.cpp* to *myComponentComputation.cpp*.
+* Rename *protoComponentMain.cpp* to *myComponentMain.cpp*.
+* Edit all four files and do a global *%{color:red}case sensitive%* replace of 
+** *ProtoComponent* with *MyComponent*.
+** *protoComponent* with *myComponent*.  
+It is REALLY important to get these cases correct: the upper-case refers to the class and the lower-case to the object.  You can't mix these up.  If you do, it will not compile.
+
+h2. Step 5: Edit the configuration files to reflect the new component name
+
+In the *C:\DREAM\working\ABCD\projectxyz\components\myComponent\config* directory do the following.
+
+* Rename *protoComponent.ini* to *myComponent.ini*.
+
+h2. Step 6: Edit the application files to reflect the new component name
+
+In the *C:\DREAM\working\ABCD\projectxyz\components\myComponent\app* directory do the following.
+
+* Rename *protoComponentTEST.xml* to *myComponentTEST.xml*.
+* Edit *myComponentTEST.xml* 
+** Do a global replace of *protoComponent* with *myComponent*.
+** Replace *--context components/myComponent/config* with *--context ../working/ABCD/projectxyz/components/myComponent/config*
+
+
+h2. Step 7: Create the new solution file in the build directory
+
+The next step is to build a MSVC++ *projectxyz.sln* solution file so that you can compile your new *myComponent* component. To do this, you need to run CMake against the *C:\DREAM\working\ABCD\projectxyz* directory (where you will find the main *CMakeLists.txt* file that you edited above) 
+
+* Launch the CMake GUI from the Windows 7 toolbar.
+* In the _Where is the source code:_ input (or browse to)  *C:\DREAM\working\ABCD\projectxyz*
+* In the _Where to build the binaries:_ input (or browse to) *C:\DREAM\working\ABCD\projectxyz\build*
+* Select _File > Delete Cache_ from the top menu (you *must* do this the first time in case there is an old invalid configuration in the *build* directory)
+* Click _Configure_
+* Select Visual Studio 10 (2010) from the drop-down menu as the generator for the project
+* Click _Finish_ and watch CMake configure your project.  The dialogue box will still be highlighted in red so ...
+* Click _Configure_ again and everything should be fine
+* Click _Generate_  to create the MSVC++ *projectxyz.sln* file in *C:\DREAM\working\ABCD\projectxyz\build*
+
+h2. Step 8: Add the bin directory to the path
+
+Next, update your environment variables. 
+
+* From Windows 7 toolbar, select _Control Panel > System and Security > System > Advanced System Settings_
+* Click _Environment Variables_
+* Select *Path* from _System Variables_
+* Click _Edit_
+* Add *C:\DREAM\working\ABCD\projectxyz\bin* (be sure to separate different paths with a semi-colon)
+* Click _OK_
+
+h2. Step 9: Compile the binaries
+
+Now you are ready to launch MSVC++ and build the *myComponent* executable.  
+
+* Go to the *C:\DREAM\working\ABCD\projectxyz\build* directory and open the *projectxyx.sln* file.  This launches Microsoft Visual C++ 2010 Express.
+* Select *Release* in the _Solutions Configuration_ box.
+* Select _Build > Build Solution_ from the top menu, (if you don't see this and you see  _Debug > Build Solution_ instead, it's probably because your IDE is set to basic settings. To change this, select _Tools > Settings > Expert Settings_).
+
+This will compile and link the components in the the *C:\DREAM\working\ABCD\projectxyz\bin* directory.  Check to see that the *myComponent .exe* executable is there.  If it is not, then select  _Build > Configuration Manager_ from the menu and make sure the _INSTALL_ check-box is ticked.   Now rebuild the project again. Note that you need to make sure this check-box is ticked _*every*_ time you regenerate the *projectxyz.sln* file with CMake.
+
+h2. Step 10: Run the application 
+
+You are now ready to run the test application that is in the *C:\DREAM\working\ABCD\projectxyz\components\myComponent\app* directory.
+
+To run the  *myComponentTEST.xml* application, you need to launch gyarpmanager from the *C:\DREAM\working\ABCD\projectxyz* directory (see the [[Software Users Guide]] for more details on using gyarpmanager).
+
+h2. Step 11: Add your new working directory to the DREAM repository
+
+This is an optional step: you don't have to add it to the DREAM repository but it makes sense to if you would like others to be able to see what your are working on.   
+
+Adding it is straightforward: right-click on your new *C:\DREAM\working\ABCD\projectxyz* directory and select the _TortoiseSVN>Add..._ menu item.  
+
+A dialogue box will pop up. Select all the files you want to include in the repository. 
+
+Normally, you should include everything except the files in the *build* and *bin* directories.  Since there are so many files in the *Build* directory, the easiest way to do this is to click the _Select / deselect all_ to deselect all files and then select each file and folder you want to include individually (i.e. all the folders and all files except for those in  *build* and *bin*).
+
+&nbsp;

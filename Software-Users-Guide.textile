@@ -1,0 +1,96 @@
+This guide explains how to start and stop the complete DREAM.
+
+Navigate to _C:\DREAM_, you should see three batch files (.bat) named: _run-DREAM_, _run-INTERVENTION_, and _stop-INTERVENTION_. Double-click on one of them to execute. Use as follows: 
+
+* *run-DREAM.bat:* Run once to start the yarp servers. This brings up two console windows (_YARP SERVER_ and _DREAM1_). Unless things crash they can be left open during several interventions and you should not need to use run-DREAM again until you restart the computer or manually close these two windows.
+
+* Before going further, make sure that the Nao robot and the Sandtray game applications are running. 
+ 
+* *run-INTERVENTION.bat*: This script starts the complete system. You will see a console window appearing, and a countdown from 10 seconds before ports are connected. After that the console window will close and you should see the windows for systemGUI and sensoryAnalysis. 
+
+* You may now run *manager-DREAM.bat* to bring up the yarpmanager GUI. You can use this to check the status of the system by pressing the *Refresh Status*-button. All Modules and all connections should display as green. 
+
+* If you need to switch sandtray application during an intervention, close the app on the sandtray using the _escape_ key, start the new sandtray game, and then run *restart-SANDTRAY.bat*. A console window will appear while the system is restarting. The window will close when the restart is complete and the intervention may continue. This does not affect ongoing recordings. 
+
+* *stop-INTERVENTION.bat*: Launch this script to stop the DREAM system after an intervention has finished. We recommend that you stop any ongoing recordings and close the sensoryAnalysis windows before executing this script. A console window will appear while the system is shutting down. When the window has closed, the system is ready to restart again using <code>run-INTERVENTION</code>.  
+
+*Note:* _stop-INTERVENTION_ first sends a _stop_ signal to each module, and thereafter sends a _kill_ signal to ensure all components are closed. There is a risk that killing modules interferes with hardware drivers, preventing the DREAM system from restarting correctly. If this appears to be the case, restart the computer.  
+
+h1. Old User Guide
+
+This guide explains how to use YARP and YARP tools to manage and run DREAM robot applications comprising a collection of components.
+
+_*Please note:* that some virus protection packages (like AVG Free) have firewalls which could cause issues with opening and closing ports, thus it is generally advised to temporarily disable them, or at least make sure that you have made provision by providing the appropriate permissions for the software to run correctly._
+
+h2. Setting up your machine: Running YARP
+
+Once you have installed the DREAM software development environment you are (almost) ready to run the DREAM applications.
+
+Before you do, you have to launch a YARP server and a YARP run server.
+
+From the Windows 7 toolbar, launch a _Command Prompt_ terminal and do the following.
+
+ <code>yarp server</code>
+
+This launches the YARP name server. 
+
+Now, launch another _Command Prompt_ terminal and do this.
+
+ <code>yarp run --server /dream1</code>
+
+This creates a run server named <code>/dream1</code> and is used by YARP to find out where to execute the components in the application.
+
+
+If the YARP name server complains about an invalid IP address, then do
+
+ <code>yarp server --write</code>
+
+and again in another terminal
+
+ <code>yarp run --server /dream1</code>
+
+This allows YARP to overwrite the  YARP configuration file with the IP address of the computer.   In some instances, e.g. when setting up your own network of YARP servers, you may want to define your own static IP addresses for every computer on the network which you want to use as a YARP run server.  Instructions on how to do this will be provided in due course.
+
+h2. Using _gyarpmanger_ to manage DREAM applications
+
+DREAM software is just as set of interconnected components and DREAM software applications are defined by identifying the components to be used, the computers (nodes) on which they are to be run, and the connections between the various components.   All this is done with a <code>.xml</code> application file, normally stored in the <code>app</code> directory.
+
+
+YARP provides a GUI tool to help you run these applications.  This is called _gyarpmanager_.   It is a powerful tool and you can read more about it "here":http://wiki.icub.org/yarpdoc/yarpmanager.html.   For the present, just note that _gyarpmanager_ can read a <code>.ini</code> configuration file to find out where the applications are (among other things).
+
+
+There is a default <code>ymanager.ini</code> file in the root of the DREAM directory and it simply tells _gyarpmanager_ to look for all application <code>.xml</code> files under the <code>release</code> directory.
+
+So, to finally get started, launch another (i.e. a third)  _Command Prompt_ terminal, change directory to the DREAM root directory and enter _gyarpmanager_
+
+<pre>
+ C:\users\username>cd C:\DREAM
+ C:\DREAM>gyarpmanager
+</pre>
+
+Note: you may have to issue a <code>C:</code> command first to get you to the <code>C:</code> drive, otherwise <code>cd C:\DREAM</code> won't work.
+
+Once this tool has been launched, you need to open the applications you want to run.  Do this by opening on the Applications folder on the left-hand side and double-clicking on the application you are interested in.   Find the one labelled <code>protoComponent_test</code> (included with the original release of the DREAM repository) and double-click on it.
+
+
+Now, click the _Run_ the on the _protoComponent_test_ interface panel.  It will launch two components. The first one - <code>imageSource</code> - streams images from a file to a port (simulating a camera). The second one - <code>protoComponent</code> - takes these images and does some simple image processing (binary thresholding).
+
+
+Next, click the _Connect_ button to see the result.
+
+
+*Security Alert*  The first time you click on _Connect_ in _gyarpmanager_, Windows will probably create a few security alerts with pop-up windows telling you that the Windows Firewall has blocked some features of this program.  The details will look something like
+<pre>
+Name:        protoComponent.exe
+Publisher:   Unknown
+Path:        C:\dream\release\bin\protocomponent.exe
+</pre>
+This happens because the component is trying to send data over a port using YARP.   Just click _Allow access_ button on all of these pop-up windows to allow the communication to proceed and the images to appear in the two pop-up viewer windows.
+
+
+Click _Stop_ to stop the application, i.e. the two components.
+
+
+Now try the same thing with the <code>protoComponentGUI_test</code> application to see how you can launch a graphic user interface (<code>protoComponentGUI</code>) to this simple image processing example component  (<code>protoComponent</code>).
+
+----

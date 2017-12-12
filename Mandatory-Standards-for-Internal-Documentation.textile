@@ -1,0 +1,241 @@
+h2.  General Guidelines 
+
+Two types of comments are required: documentation comments and implementation comments. Implementation comments are those which explain or clarify some aspect of the code. Documentation comments are intended to be extracted automatically by the Doxygen tool to create either HTML or LaTeX documentation for the program. Documentation comments describe the functionality of a component from an implementation-free perspective. They are intended to be read by developers who won’t necessarily have the source code at hand. Thus, documentation comments help a developer understand how to use the component through its application programming interface (API), rather than understand its implementation.
+
+
+Documentation comments are delimited by <code>/** ... */</code>.
+
+Implementation comments are delimited by <code>/* ... */</code> and <code>//</code>.
+
+
+Implementation comments should be used to give overviews of code and provide additional information that is not readily available in the code itself. Comments should contain only information that is relevant to reading and understanding the program.
+
+
+Information about how the executable should be compiled and linked or in what directory it resides should not be included as a comment. This information should go in the <code>README.txt</code> file.
+
+
+All comments should be written in English.
+
+h2.  Documentation Comments 
+
+Documentation comments often describe classes, constructors, destructors, methods, members, and functions. However, in DREAM we will use it to provide external documentation on the 4Cs: component functionality (i.e. computation), configuration, communication (through ports), and coordination (through ports, including the module-name port).
+
+
+The Doxygen documentation system is used to extract the documentation comments and create external documentation in HTML or LaTeX. Although Doxygen supports several documentation formats, we will stick to the Javadoc format as it is widely-accepted and it facilitates visually-pleasing and unobstrusive comments.
+
+
+Each documentation comment is set inside the comment delimiters <code>/** ... */</code>. Within this comment, several keywords are used to flag specific types of information. We will treat each of these below by way of an example taken from the prototype component module, specifically the documentation comments in <code>protoComponent.h</code>. Since we are not using Doxygen documentation comments to described classes, there are no documentation comments in the in the three <code>*.cpp</code> files.
+
+
+Note that to use the JavaDoc style <code>JAVADOC_AUTOBRIEF</code> must be set to <code>YES</code> in the Doxygen configuration file.
+
+
+Note also that blank lines are treated as paragraph separators and the resulting documentation will automatically have a new paragraph whenever a blank line is encountered in a documentation comment.
+
+h3. The First Documentation Comment
+
+All source files that contain general documentation comments (rather than class documentation comments) must begin with a documentation comment that identifies the file being documented, as follows.
+
+<pre>
+ /** @file <filename> <one line to identify the nature of the file>
+  *
+  * Version information 
+  * 
+  * Date 
+  */
+</pre>
+
+This applies in particular to the <componentName>.h file where the component API is documented.
+
+
+The following is a list of the mandatory sections for which documentation comments must be provided. These are taken from the example <code>protoComponent.h</code> file and you should refer to the full listing of this file in the DREAM SVN repository and to the software development guidelines on the DREAM wiki.
+
+<pre>
+ ￼￼/**
+  * @file protoComponent.h
+  *
+  *  <one line description to identify the nature of the component>
+  * 
+  * \section component_description Component Description
+ 
+ ...
+ 
+  * \section lib_sec Libraries
+ 
+  <list libraries as a bullet list using "-" characters and indenting list with four spaces for individual .lib files>
+
+ ...
+ 
+  * \section parameters_sec Parameters
+  *
+  * <Command-line Parameters>
+ 
+  <list as bullet list using "-" characters and indenting list with four spaces for descriptions>
+
+ ...
+ 
+  * <>Configuration File Parameters>
+  
+  <list in tables as below>
+
+  * Key | Value
+  * :---- | :------
+  * \c <key>  |  \c <value> 
+  * \c <key>  |  \c <value> 
+  * \c <key>  |  \c <value> 
+  * \c <key>  |  \c <value>
+
+ ...
+ 
+  * \section portsa_sec Ports Accessed
+ 
+  <list as bullet list using "-" characters>
+
+ ...
+ 
+  * \section portsc_sec Ports Created
+  *
+  * <Input ports>
+  
+    - \c /protoComponent \n
+ 
+  <list commands as code blocks i.e. four spaces before code>
+
+  ...
+ 
+  * <Output ports>
+  *
+     - \c /protoComponent \n
+ 
+  <list ports as code blocks i.e. four spaces before code>
+
+ ...
+ 
+  * <Port types>
+ 
+  <list port types as code blocks i.e. four spaces before code>
+
+ ...
+ 
+  * \section in_files_sec Input Data Files
+ 
+ ...
+ 
+  * \section out_data_sec Output Data Files
+ 
+ ...
+ 
+  * \section conf_file_sec Configuration Files
+  *
+  * \c protoComponent.ini
+ 
+ ...
+ 
+  * \section tested_os_sec Tested OS
+ 
+ ...  
+ 
+ * \section example_sec Example Instantiation of the Module 
+ *
+ * <tt>protoComponent --name <componentName> 
+ *
+ *
+ ...
+ 
+ --context components/<componentName>/config 
+ --from <componentName>.ini </tt>
+ 
+ * \author
+ * <forename> <surname>
+ *
+ * Copyright (C) 2014 DREAM Consortium
+ *
+ */
+</pre>
+
+h3. Implementation Comments
+
+Programs can have four styles of implementation comments: block, single-line, trailing, and end-of- line.
+
+*Block Comments*
+Block comments are used to provide descriptions of files, methods, data structures, and algorithms. Block comments may be used at the beginning of each file and before each method. They can also be used in other places, such as within methods. Block comments inside a function or method should be indented to the same level as the code they describe.
+
+A block comment should be preceded by a blank line to set it apart from the rest of the code.
+
+<pre>
+ /*
+  * Here is a block comment.
+  */
+</pre>
+
+*The First Block Comment*
+All source files should contain a block comment that gives the copyright notice, as follows.
+
+<pre>
+ /*
+  * Copyright (C) 2014 DREAM Consortium
+  * FP7 Project 611391 co-funded by the European Commission
+  *
+  * Author:  <name of author>, <author institute>
+  * Email:   <preferred email address>
+  * Website: www.dream20202.eu
+  *
+  * This program comes with ABSOLUTELY NO WARRANTY.
+  */
+</pre>
+
+This text is not included in a documentation comment (see below) because we don’t want it to be extracted into the documentation by Doxygen. The comment should be placed at or close to the beginning of every source file: <code>*.h</code>, <code>*.cpp</code>, and <code>*.c</code>.
+
+
+*Single-Line Comments*
+Short comments can appear on a single line indented to the level of the code that follows. If a comment can’t be written in a single line, it should follow the block comment format.
+
+<pre>
+ if (condition) {
+ 
+    /* Handle the condition. */
+ 
+ ... 
+ }
+</pre>
+
+*Trailing Comments*
+Very short comments can appear on the same line as the code they describe, but should be shifted far enough to separate them from the statements. If more than one short comment appears in a segment of code, they should all be indented to the same level.
+
+<pre>
+ ￼￼if (a ==  b) {
+    return TRUE;
+ } 
+ else {
+    return general_answer(a);
+ 
+    /* special case */ 
+    /* only works if a != b */
+ 
+ }
+￼</pre>
+
+*End-Of-Line Comments*
+The <code>//</code> comment delimiter can comment out a complete line or only a partial line. It shouldn’t be used on consecutive multiple lines for text comments. However, it can be used in consecutive multiple lines for commenting out sections of code. Examples of all three styles follow.
+
+<pre>
+ if (foo > 1) {
+ 
+    // look left
+ 
+    ... 
+ }
+ else {
+    return false;  // need to explain why
+ }
+ //if (foo > 1) { 
+ // 
+ //   // look left
+ // ...
+ //}
+ //else {
+ //   return false;  // need to explain why
+ //}
+</pre>
+
+----

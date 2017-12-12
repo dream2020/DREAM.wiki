@@ -1,0 +1,6 @@
+The component reference manual will be derived mainly from the Doxygen documentation comments in the header file of each component; see [[Mandatory Standards for Internal Documentation]] for details of the information that is captured in this documentation.
+
+The following link takes you to the documentation:
+"Component Documentation":https://dreamproject.aldebaran.com/svn/dream/DREAM/release/doc/component_doc/index.html
+
+----

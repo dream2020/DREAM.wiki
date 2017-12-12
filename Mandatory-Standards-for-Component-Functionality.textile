@@ -1,0 +1,289 @@
+h2.  Introduction 
+
+The standards set out in this section are concerned with adherence to the principles of the 4Cs of Configuration, Coordination, Computation, and Communication in Component-Base Software Engineering (CBSE). By their very nature, these standards are closely tied to the implementation of the software and the YARP support for that implementation. <!-- However, this is not an appropriate place to provide a detailed guide to component-based software development and that will be documented in due course on the DREAM wiki. --> On the other hand, we will make detailed reference to specific YARP-based implementation techniques in the following in order to make clear that the standards entail both abstract requirements and specific implementation techniques. To see how all this works together, you should refer to the complete example implementation of a prototypical component <code>protoComponent</code> elsewhere on the DREAM wiki.
+
+
+For the moment, please take careful note of two important issues when it comes to the implementation of a component with YARP.
+
+
+First, to develop a component for DREAM you need to define two derived classes:
+
+* The first class is derived from the <code>yarp::os::RFModule class</code>:
+
+ <code>class ProtoComponent : public RFModule {}</code>
+
+* The second class is derived from either <code>yarp::os::Thread</code> or <code>yarp::os::RateThread</code>:
+
+ <code>class ProtoComponentThread : public Thread {}</code>
+
+The first derived class takes care of the first two Cs in the CPC model (Configuration and Coordination) and is defined in the <code>protoComponentConfiguration.cpp</code> file.
+
+
+The second derived class takes care of the second two Cs in the CPC model (Computation and Communication) and is defined in the <code>protoComponentComputation.cpp</code> file.
+
+
+Both derived classes are declared in <code>protoComponent.h</code>.
+
+
+The <code>ProtoComponent</code> class is instantiated as a object in <code>protoComponentMain.cpp:</code>
+
+<pre>
+ /* create your module */ 
+ 
+ ProtoComponent protoComponent;
+</pre>
+
+The derived class methods for <code>ProtoComponent</code> are defined in <code>protoComponentConfiguration.cpp</code>.
+
+The <code>ProtoComponentThread</code> class (or the <code>ProtoComponentRateThread</code> class) is instantiated as a object and processing started in the <code>ProtoComponent::configure() </code>method in the configuration <code>.cpp</code> file, e.g. <code>protoComponentConfiguration.cpp</code>, as follows.
+
+<pre>
+ /* create the thread and pass pointers to the module parameters */
+  
+ protoComponentThread = new ProtoComponentThread(&imageIn, &imageOut, &thresholdValue);
+   
+ /* now start the thread to do the work */
+   
+ protoComponentThread->start();
+</pre>
+
+The derived class methods for <code>ProtoComponentThread</code> or <code>ProtoComponentRateThread</code> are defined in <code>protoComponentComputation.cpp</code>.
+
+
+Second, you need to instantiate a <code>ResourceFinder</code> class, e.g. <code>ResourceFinder rf</code>. The <code>rf</code> object is instantiated in <code>protoComponentMain.cpp</code> and the object methods are used to prepare and configure the resource finder, identifying
+
+* where the resource finder should look for the information that defines the root of the path to use when searching for the component configuration files and resources,
+
+* the default context (i.e. the path default to be appended to the root path), and
+
+* the default name of the configuration file.
+
+This is explained further in below.
+
+h2.  Component Configuration Standards 
+
+A component is configured by its parameters. These are defined either
+
+* in a configuration file, or
+
+* in the application file in the <code><parameter></parameter></code> section, or 3. by the command line arguments.
+
+Every component must define a default configuration file and default path to search for that file (known as a context). Furthermore, every component must allow the use to override these defaults with the component parameters.
+
+
+In the following, we cover the standards for handling these default and user-defined values first, before proceeding to cover standards for handling parameters in general.
+
+h3. Default Configuration File 
+
+YARP assumes that every component has a default configuration file. For the purposes of these standards, this configuration file must have a <code>.ini </code> extension and it must be named after the component, e.g. <code>protoComponent.ini</code>.
+
+
+A component must set this default filename.
+
+This is accomplished with the <code>setDefaultConfigFile()</code> method in the <code>ResourceFinder class</code>, as follows.
+
+<pre>
+￼￼ /* can be overridden by --from parameter */
+ 
+ rf.setDefaultConfigFile("protoComponent.ini");
+</pre>
+
+This code goes in the main <code>.cpp</code> file, e.g. <code>protoComponentMain.cpp</code>.
+
+h3.  Default Configuration Context
+
+YARP assumes that the default configuration file is located in a default path. A component must set this default path. This is accomplished with the <code>setDefaultContext() </code> method in the<code>ResourceFinder</code> class, as follows.
+
+<pre>
+ /* overridden by --context parameter */
+ 
+ rf.setDefaultContext("protoComponent/config");
+</pre>
+
+This code also goes in the main <code>.cpp</code> file, e.g. <code>protoComponentMain.cpp</code>.
+
+
+Note, however, that this context is not the full path where YARP should search for the configuration file. The full path is formed in flexible but rather complicated manner which we will now explain.
+
+
+YARP uses a policy file to determine the paths to search for configuration files. This requires you to tell YARP where to look for the information required to initialize the root of the path to use when searching for component configuration files (in fact, YARP allows for several default paths, as described below). This is accomplished with the <code>configure()</code> method in the <code>ResourceFinder</code> class, as follows.
+
+   rf.configure("DREAM_ROOT", argc, argv);
+
+<code>DREAM_ROOT</code> is an environment variable (which you need to define and initialize). Its value is the path where a configuration file named <code>DREAM_ROOT.ini</code> is located (e.g. <code>C:\DREAM</code>). This <code>.ini</code> file contains the YARP policies for finding DREAM configuration files. It defines two parameters <code>capability_directory</code> and <code>default_capability</code>.
+
+
+<code>capability_directory</code> has one value associated with it: the path that is appended to the value of the <code>DREAM_ROOT</code> environment variable. For example, if we had
+
+ capability_directory Release
+
+then the default path would begin <code>C:/DREAM/Release</code> (by concatenating values associated with <code>DREAM_ROOT</code> and <code>capability_directory</code>.
+
+
+However, YARP will search several directories based on this partial path. It forms the full path to search for the configuration files by appending the context, i.e. the value(s) associated with the default_capability parameter key. For example, if we had
+
+ default_capability configuration components/config
+
+then the paths to be searched would be
+
+<pre>
+ C:/DREAM/Release/config
+ C:/DREAM/Release/components/config
+</pre>
+
+YARP also searches one other path (and, in fact, it searches it first). This path is the one that is formed by appending the value of the default context provided as an argument of the <code>rf.setDefaultContext()</code> method (described above) or the value of the <code>--context</code> parameter in an application. For example, if a component set the default context as follows
+
+ rf.setDefaultContext("components/protoComponent/config");
+
+or the application specified
+ 
+ --context components/protoComponent/config
+
+then YARP would first search for the configuration file in
+
+ C:/DREAM/Release/components/protoComponent/config
+
+before then searching
+
+<pre>
+ C:/DREAM/Release/config
+ C:/DREAM/Release/components/config
+</pre>
+
+as dictated by the YARP policies in the <code>DREAM_ROOT.ini</code> configuration file.
+
+h3. User-defined Configuration File
+
+A component must allow the default name of the configuration file to be overridden by the configuration time. This is accomplished with a the <code>--from</code> parameter. You don’t have to do anything to implement this functionality as the ResourceFinder class does it automatically.
+
+h3. User-defined Context 
+
+A component must allow the default context of the configuration file to be overridden by the configuration time. This is accomplished with a the <code>--context</code> parameter. You don’t have to do anything to implement this functionality as the ResourceFinder class does it automatically.
+
+h3. Component Parameters
+
+As stated above, a component must read its key-value parameters from a <code>.ini</code> configuration file named after the component, e.g. <code>protoComponent.ini</code>.
+
+
+A component must also read its key-value parameters from the list of command line arguments.It should do t his using the <code>check()</code> method in the <code>ResourceFinder</code></code>class to do this. For example, the C++ <code>ResourceFinder</code> code to parse an example parameter is shown in the segment below.
+
+<pre>
+ thresholdValue  = rf.check("threshold",                // parameter key
+                             Value(8),                  // default value
+                            "Key value (int)").asInt(); // key value type
+</pre>
+
+This code is to be inserted in the configure() method in the configuration <code>.cpp </code>file, e.g. <code>protoComponentConfiguration.cpp</code>.
+
+h3. Component Port Names
+
+A component must allow the port names to be set and overridden. This is treated in the same way to the parameter value above using the port name key-value parameters in the .ini configuration file. For example, in the following code segment, the parameter keys <code>protoInputPort</code> and <code>protoOutputPort</code> are used to read the user-defined port names, defaulting to <code>/image:i</code> and <code>/image:o</code> if they are not specified.
+
+<pre>
+ /* get the name of the input and output ports, automatically prefixing */
+ /* the module name by using getName()                                  */
+ 
+ inputPortName = "/";
+ 
+ inputPortName += getName(
+   rf.check("protoInputPort",
+   Value("/image:i"),
+   "Input image port (string)").asString()
+   );
+  
+ outputPortName = "/";
+ outputPortName += getName(
+   rf.check("protoOutputPort",
+   Value("/image:o"),
+   "Output image port (string)").asString()
+   );
+</pre>
+
+Note the convention to have <code>:i</code> and <code>:o</code> suffixes on the input and output port names, respectively. Note also the leading <code>/</code> on all port names.
+
+h3. Component Name
+
+A component must allow the default name of the component to be set and overridden. This is accomplished with the <code>--name</code> parameter. It should do this using the <code>check()</code> method in the <code>ResourceFinde</code>r class to do this, as shown below.
+
+<pre>
+ /* get the module name which will form the stem of all module port names */
+ moduleName            = rf.check("name",
+                         Value("protoComponent"),
+                         "module name (string)").asString();
+ 
+ /*
+  * before continuing, set the module name before getting any other parameters,
+  * specifically the port names which are dependent on the module name
+  */
+   
+ setName(moduleName.c_str());
+</pre>
+
+h2.  Component Coordination Standards  
+
+A component must provide a for runtime configuration, i.e. coordination, of the behaviour of the module by allowing commands to be issued on a special port with the same name as the component. These commands will typically alter the parameter values while the module is executing.
+
+
+As already noted, the name of this port mirrors whatever is provided by the <code>--name</code> parameter value. The port is attached to the terminal so that you can type in commands and receive replies. The port can be used by other modules but also interactively by a user through the YARP <code>rpc</code> directive, viz.: 
+
+ yarp rpc /protoComponent
+
+This opens a connection from a terminal to the port and allows the user to then type in commands and receive replies.
+
+
+The following code segment shows how the <code>respond()</code> method in the resource finder <code>RFModule</code> class handles input from this port.
+
+
+This code is to be included in the configuration <code>.cpp</code> file, e.g. <code>protoComponentConfiguration.cpp</code>.
+
+<pre>
+ bool protoComponent::respond(const Bottle& command, Bottle& reply) {
+    string helpMessage =  string(getName().c_str()) +
+                                 " commands are: \n" +
+                                 "help \n" +
+                                 "quit \n" +
+                                 "set thr <n> ... set the threshold \n" +
+                                 "(where <n> is an integer number) \n";
+    reply.clear();
+    if (command.get(0).asString()h2. "quit") {
+        reply.addString("quitting");
+        return false;
+    }
+    else if (command.get(0).asString()h2. "help") {
+        cout << helpMessage;
+        reply.addString("command is: set thr <n>");
+    }
+    else if (command.get(0).asString()h2. "set") {
+       if (command.get(1).asString()h2. "thr") {
+          thresholdValue = command.get(2).asInt(); // set parameter value
+          reply.addString("ok");
+       } 
+   }
+   return true;
+ }
+</pre>
+
+h2.  Component Computation Standards 
+
+A component must implement the functional aspect of the code using either a YARP <code>yarp::os::Thread</code> class or <code>yarp::os::RateThread</code> class. As already stated at the beginning of this section:
+
+* The derived class is declared in the <code>.h</code> file.
+
+* It is instantiated as an object and processing started in the overloaded <code>RFModule</code> method <code>configure()</code> in the configuration file, e.g. <code>protoComponentConfiguration.cpp</code>, viz.
+
+<pre>
+ protoComponentThread = new ProtoComponentThread(&imageIn,
+                                                 &imageOut,
+                                                 &thresholdValue);
+ 
+ protoComponentThread->start(); // this calls threadInit() and
+                                // it if returns true, it then calls run() 
+</pre>
+
+* The derived class methods are defined in <code>protoComponentComputation.cpp</code>.
+
+All parameters read and initialized in the <code>configure()</code> method of the <code>yarp::os::RFModule</code> class must be passed explicitly when instantiating the derived <code>yarp::os::Thread</code> or <code>yarp::os::RateThread</code> object. For example, <code>imageIn</code>, <code>imageOut</code>, and <code>thresholdValue</code> arguments above are all initialized with the <code>rf.check()</code> method.
+
+h2. Component Communication Standards
+
+A component must effect all communication with other component using YARP ports. Examples of port usage are provided in the <code>protoComponent</code> example.
