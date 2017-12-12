@@ -18,11 +18,11 @@ In summary, the following plan lists all the components that are envisaged in im
 * Ports used from the system architecture (if any)
 * Other ports used (if any) and the associated data protocol.
 
-There is a summary of the rollout schedule [[Software Rollout Plan#Rollout Schedule|at the bottom of the page]].
+There is a summary of the rollout schedule [[at the bottom of the page|Software Rollout Plan#rollout-schedule]].
 
 ----
 
-!https://dreamproject.aldebaran.com/attachments/download/28/system_highlevel_arch.png!
+!https://dream2020.github.io/RET/images/system_highlevel_arch.png!
 
 ----
 
