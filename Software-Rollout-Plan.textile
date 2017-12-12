@@ -4,7 +4,7 @@ h1. Software Rollout Plan
 
 This page provides a detailed plan for the rollout of the DREAM software.  In practical terms, this means a specification of software components and a schedule for their integration into the release version. The components will be accompanied by unit test applications and, as the system grows, additional subsystem applications (see [[Guide to Submitting Software for Integration|Software Integration Guide]]  for details).
 
-Components in the plan are grouped under three headings corresponding to the three subsystems in the  [[System Architecture Guide|system architecture]]:   _sensoryInterpretation_, _childBehaviourClassification_, and _cognitiveControl_.
+Components in the plan are grouped under three headings corresponding to the three subsystems in the  [[System Architecture Guide]:   _sensoryInterpretation_, _childBehaviourClassification_, and _cognitiveControl_.
 
 Some of the components will replace functionality in the three placeholder system components. This functionality is encapsulated in the primitives that are defined in the [[System Architecture Guide|system architecture]]. Others will provide functionality that is essentially private to the subsystems of which they are a part.   
 
