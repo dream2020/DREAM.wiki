@@ -9,7 +9,7 @@ h2. DREAM Developer Guides
 [[Software Users Guide]]
 [[Software Development Guide]]
 [[System Architecture Guide]] 
-*[[Software Integration Guide]]* New improved version! Revised, simplified, and streamlined.
+<!--*[[Software Integration Guide]]* New improved version! Revised, simplified, and streamlined.-->
 
 h2. Documentation 
 
