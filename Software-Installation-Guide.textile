@@ -101,7 +101,7 @@ The first step is to set up a working copy of the full DREAM SVN repository on y
 # Enter <code>C:\DREAM</code> in the _Checkout directory_: dialogue box (TortoiseSVN may do this for your automatically).
 # Click _OK_.  TortoiseSVN will now copy the DREAM repository to <code>C:</code>, i.e. you will now have the required <code>C:\DREAM</code> directory. Use your DREAM Redmine username and password to authenticate.
 
-*An important aside: at some point you will want to submit the software you develop for integration into the SVN repository.  Before you do, you must read the instructions in the [[Software Integration Guide]].*
+<!--*An important aside: at some point you will want to submit the software you develop for integration into the SVN repository.  Before you do, you must read the instructions in the [[Software Integration Guide]].* -->
 
 *NOTE: to access the DREAM docs folder for collaborating on documents, please see [[DREAM Document Repository]]*
 
