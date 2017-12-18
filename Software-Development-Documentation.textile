@@ -5,7 +5,7 @@ h2. DREAM Developer Guides
 [[Hardware Setup Guide]]
 [[Software Installation Guide]]
 <!--[[Camera Calibration Guide]]-->
-[[Software Update Guide]]
+<!--[[Software Update Guide]]-->
 [[Software Users Guide]]
 [[Software Development Guide]]
 [[System Architecture Guide]] 
