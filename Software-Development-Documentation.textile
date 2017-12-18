@@ -16,9 +16,9 @@ h2. Documentation
 [[Component Reference Manual]]
 <!-- [[Gesture example images]] -->
 
-h3. Documentation for Dream System Tools
+<!--h3. Documentation for Dream System Tools
 
-[[UserDataExport]]
+[[UserDataExport]]-->
 
 h2. DREAM Software Engineering Standards
 
