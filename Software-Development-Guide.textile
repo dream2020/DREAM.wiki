@@ -93,6 +93,6 @@ For easy reference, these standards are also described on the DREAM wiki, as fol
 
 Please take the time to read through these documents as  _all components to be included in the standard DREAM release version have to comply with the mandatory standards._
 
-*%{color:red}One final note: you must read the instructions for  [[Submitting Software for Integration|Software Integration Guide#submitting-software-for-integration]] in the  [[Software Integration Guide]] before you consider submitting software to the DREAM SVN repository.%*
+<!--*%{color:red}One final note: you must read the instructions for  [[Submitting Software for Integration|Software Integration Guide#submitting-software-for-integration]] in the  [[Software Integration Guide]] before you consider submitting software to the DREAM SVN repository.%*-->
 
 ----
