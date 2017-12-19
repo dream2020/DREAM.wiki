@@ -9,7 +9,7 @@ The wiki is mainly used to provide documentation to help develop and use the DRE
 
 h2. News
 
-The latest draft of the [[Software Rollout Plan]] has been updated with the new 17-component system architecture and there is a new section on Parameter Value Definitions.
+<!--The latest draft of the [[Software Rollout Plan]] has been updated with the new 17-component system architecture and there is a new section on Parameter Value Definitions.-->
 
 There is a new page [[Guidelines for Naming Ports]] in [[Software Development Guide]].
 
@@ -19,7 +19,7 @@ h2. Software Resources
 
 [[Software Development Documentation]] 
 [[Nao software]]
-[[Software Rollout Plan]]
+<!--[[Software Rollout Plan]]-->
 <!-- [[Integration Status]] -->
 
 

@@ -65,11 +65,6 @@ h2. NaoQi
 NaoQi is used to communicate with the Nao robot and is necessary to compile the DREAM architecture. 
 
 Obtain NaoQi from the "manufacturer's website":https://goo.gl/8Jr5ue
-
-<!-- NaoQi is not free and it is therfore password protected. Please specify user: _dreamteam_ and password: _DreamRET2020_ when prompted. 
-
-Download and run "NaoQi.exe":http://dream2020.eu/downloads/NaoQi/NaoQi.exe (version 2.1.4.13) and specify <code>C:\</code> when the installer asks for target path.-->
-
 Next, update your PATH environment variable to include NaoQi: 
 
 * From Start menu, select _Control Panel > System and Security > System > Advanced System Settings_
