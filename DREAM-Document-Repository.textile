@@ -2,7 +2,7 @@ A directory for collaborating on documents has been set up as part of the DREAM 
 
 This resides one level above the main /DREAM directory that contains the source code, but is part of the same repository (i.e. consistent revision numbers, and the same access privileges & passwords). This structure is shown in the attached image.
 
-!https://dream2020.github.io/RET/images/location-of-doc.png(Location of docs)!
+!https://dream2020.github.io/DREAM/images/location-of-doc.png(Location of docs)!
 
 Instructions for access to the /doc part of the repository are similar to those provided in the main [[Software Installation Guide]] with the main difference being the path used:
 

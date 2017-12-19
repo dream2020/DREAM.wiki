@@ -150,6 +150,6 @@ To run the test application for the <code>protoComponent</code> example that is 
 
 p=. *Logical Directory Structure of the DREAM Repository*
 
-!https://dream2020.github.io/RET/images/directory_structure.png(Directory Structure)!
+!https://dream2020.github.io/DREAM/images/directory_structure.png(Directory Structure)!
 
 ----

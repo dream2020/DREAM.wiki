@@ -1,7 +1,7 @@
 h1. The DREAM Wiki
 
 Welcome! This wiki is devoted to the "DREAM":http://www.dream2020.eu project.  It is the place to come for the latest information on the DREAM project and the main source of documentation how to access and use DREAM resources.
-!https://dream2020.github.io/RET/images/dream-eu-logo.png(DREAM Logo)!
+!https://dream2020.github.io/DREAM/images/dream-eu-logo.png(DREAM Logo)!
 
 DREAM stands for Development of Robot-enhanced Therapy for Children with Autism Spectrum Disorders.  The project started in April 2014 and will finish in September 2018. It is funded by the European Commission under the 7th Framework Programme. 
 

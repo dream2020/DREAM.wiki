@@ -18,7 +18,7 @@ There is a summary of the rollout schedule [[at the bottom of the page|Software 
 
 ----
 
-!https://dream2020.github.io/RET/images/system_highlevel_arch.png!
+!https://dream2020.github.io/DREAM/images/system_highlevel_arch.png!
 
 ----
 

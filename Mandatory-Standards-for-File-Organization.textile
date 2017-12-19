@@ -10,7 +10,7 @@ The app directory contains the <code>*.xml</code> XML robot application files.
 
 The config directory contains the configuration file, named after the component and with a <code>.ini</code> extension. For example, <code>protoComponent.ini</code>. Other resources, e.g. image files should also be placed in the <code>config</code> directory.
 
-!https://dream2020.github.io/RET/images/directory_structure.png(Directory Structure)!
+!https://dream2020.github.io/DREAM/images/directory_structure.png(Directory Structure)!
 
 p=.  *Logical Directory Structure of the DREAM Repository*
 
