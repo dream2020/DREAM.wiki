@@ -1,5 +1,15 @@
 This guide describes how to setup the hardware for the DREAM system. 
 
+The full DREAM RET system comprise a:
+* Therapy table
+* One Nao robot
+* Two Kinect cameras
+* Three USB RGB cameras
+
+h2. Prepare your Nao robot
+
+Follow "this guide":https://github.com/dream2020/DREAM/wiki/Nao-software.
+
 h2. USB camera setup
 
 Download, unzip and install the "usb camera drivers":http://www.dream2020.eu/downloads/dependencies/usbcam_2.8.5_tis.zip. Note that you must have the cameras available to complete installation.  
