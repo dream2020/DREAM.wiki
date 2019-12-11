@@ -1,4 +1,4 @@
-All deliverable can be accessed from the "DREAM website":http://www.dream2020.eu/deliverables/ 
+All deliverable can be accessed from the "DREAM website":https://dream2020.github.io/DREAM/deliverables 
 
 h2. Templates
 
